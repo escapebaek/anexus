@@ -492,3 +492,32 @@ a.st-kpi:hover { border-color: #c8d3e1; color: var(--rs-ink); }
 .st-more:hover { border-color: #c8d3e1; color: var(--rs-navy); background: var(--rs-soft); }
 .st-more i { font-size: 0.7rem; }
 .st-history .sh-list { max-height: none; }   /* 처음 8개 + '더 보기' 로 길이를 줄이므로 따로 스크롤하지 않음 */
+
+/* ---------- 정답 미정 · 이견 (점수 계산 안내) ---------- */
+.rs-count.is-noanswer { background: rgba(255, 255, 255, 0.1); border-style: dashed; }
+.rs-count.is-disputed { background: rgba(253, 230, 138, 0.22); border-color: rgba(253, 230, 138, 0.55); }
+.rs-score-note {
+  margin: 8px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  opacity: 0.88;
+}
+.rs-flag-disputed {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 7px;
+  border-radius: 99px;
+  background: #fdf3dc;
+  color: #a5671a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.rs-flag-disputed i { font-size: 0.6rem; }
+.rs-item.is-noanswer .rs-status { color: var(--rs-skip); }
+@media print {
+  .rs-score-note { opacity: 1; }
+}
+/* 내 기록 목록: 미정 · 이견 */
+.sh-score small.sh-note { padding: 0 5px; border-radius: 99px; background: var(--rs-skip-bg); color: var(--rs-skip); font-size: 0.68rem; font-weight: 700; }
+.sh-score small.sh-note.is-disputed { background: #fdf3dc; color: #a5671a; }

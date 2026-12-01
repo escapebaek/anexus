@@ -18,13 +18,24 @@
         <span class="rs-count is-correct"><i class="fas fa-check"></i> 맞음 <b>{{ result.num_correct }}</b></span>
         <span class="rs-count is-incorrect"><i class="fas fa-times"></i> 틀림 <b>{{ result.num_incorrect }}</b></span>
         <span class="rs-count is-unanswered"><i class="fas fa-minus"></i> 안 풂 <b>{{ result.num_unanswered }}</b></span>
-        {% if result.num_noanswer %}<span class="rs-count is-noanswer" title="정답이 확정되지 않아 채점하지 않은 문제">정답 미정 <b>{{ result.num_noanswer }}</b></span>{% endif %}
+        {% if noanswer_count %}<span class="rs-count is-noanswer"><i class="fas fa-question"></i> 미정 <b>{{ noanswer_count }}</b></span>{% endif %}
+        {% if disputed_count %}<span class="rs-count is-disputed"><i class="fas fa-exclamation"></i> 이견 <b>{{ disputed_count }}</b></span>{% endif %}
       </div>
     </div>
     <div class="rs-score" aria-label="점수">
+      {% if total %}
       <div class="rs-score-main"><b>{{ correct }}</b><span> / {{ total }}</span></div>
       <div class="rs-score-pct">{{ pct }}%</div>
       <div class="rs-score-track"><div class="rs-score-fill" style="width: {{ pct }}%"></div></div>
+      {% else %}
+      <div class="rs-score-pct">채점할 문제가 없어요</div>
+      {% endif %}
+      {% if noanswer_count or disputed_count %}
+      <!-- 점수가 어떻게 계산됐는지 (툴팁이 아니라 보이는 글자로) -->
+      <p class="rs-score-note">
+        {% if noanswer_count %}정답 미정 {{ noanswer_count }}문항은 채점에서 제외{% endif %}{% if noanswer_count and disputed_count %} · {% endif %}{% if disputed_count %}이견 {{ disputed_count }}문항은 맨 앞 정답으로 채점{% endif %}
+      </p>
+      {% endif %}
     </div>
   </header>
 
@@ -52,6 +63,7 @@
       <div class="rs-tabs" role="tablist">
         <button type="button" role="tab" data-filter="wrong" class="is-on">틀림·안 풂 <span>{{ wrong_count }}</span></button>
         <button type="button" role="tab" data-filter="all">전체 <span>{{ items|length }}</span></button>
+        {% if check_count %}<button type="button" role="tab" data-filter="check" title="정답 미정 · 이견 있는 문항">미정·이견 <span>{{ check_count }}</span></button>{% endif %}
         <button type="button" class="rs-expand" id="rsExpandAll" title="모두 펼치기/접기"><i class="fas fa-angle-double-down"></i></button>
       </div>
 
@@ -59,16 +71,17 @@
 
       <ol class="rs-list">
         {% for item in items %}
-        <li class="rs-item is-{{ item.result }}" data-result="{{ item.result }}">
+        <li class="rs-item is-{{ item.result }}{% if item.disputed %} is-disputed{% endif %}" data-result="{{ item.result }}"{% if item.disputed %} data-disputed="1"{% endif %}>
           <details>
             <summary>
               <span class="rs-num">{{ item.number }}</span>
               <span class="rs-summary">
                 <span class="rs-qtext">{{ item.text }}</span>
                 <span class="rs-meta">
-                  <span class="rs-status">{% if item.result == 'correct' %}맞음{% elif item.result == 'incorrect' %}틀림{% elif item.result == 'unanswered' %}안 풂{% else %}정답 미정{% endif %}</span>
+                  <span class="rs-status">{% if item.result == 'correct' %}맞음{% elif item.result == 'incorrect' %}틀림{% elif item.result == 'unanswered' %}안 풂{% else %}정답 미정 · 채점 제외{% endif %}</span>
+                  {% if item.disputed %}<span class="rs-flag-disputed"><i class="fas fa-exclamation"></i> 이견</span>{% endif %}
                   {% if item.result == 'incorrect' %}<span>내 답 <b>{{ item.selected_answer|truncatechars:24 }}</b></span>{% endif %}
-                  {% if item.result != 'correct' and item.correct_answer %}<span>정답 <b>{{ item.correct_answer|truncatechars:16 }}</b></span>{% endif %}
+                  {% if item.correct_answer and item.result != 'correct' or item.correct_answer and item.disputed %}<span>정답 <b>{{ item.correct_answer|truncatechars:16 }}</b></span>{% endif %}
                   {% if item.category %}<span class="rs-cat">{{ item.category }}</span>{% endif %}
                 </span>
               </span>
@@ -153,7 +166,9 @@
     tabs.forEach(function (t) { t.classList.toggle('is-on', t.dataset.filter === filter); t.setAttribute('aria-selected', t.dataset.filter === filter); });
     let shown = 0;
     items.forEach(function (li) {
-      const show = filter === 'all' || li.dataset.result === 'incorrect' || li.dataset.result === 'unanswered';
+      const show = filter === 'all'
+        || (filter === 'check' ? li.dataset.result === 'noanswer' || li.dataset.disputed === '1'
+                               : li.dataset.result === 'incorrect' || li.dataset.result === 'unanswered');
       li.hidden = !show;
       if (show) shown += 1;
     });
