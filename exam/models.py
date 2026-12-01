@@ -168,3 +168,31 @@ class Bookmark(models.Model):
 
     class Meta:
         unique_together = ('user', 'question')
+
+class QuizProgress(models.Model):
+    """풀다가 멈춘 문제 풀이 (이어 풀기). 사용자 × 풀이 화면(key) 마다 하나.
+    key 는 풀이 화면의 quiz key (exam_3 · category_<slug> · bookmarked · review_all · retry_12 …).
+    답을 고르거나 문제를 넘길 때 브라우저가 저장하고, 제출하면 지운다. 다른 기기에서 열어도 이어서 풀 수 있음."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='quiz_progress')
+    key = models.CharField(max_length=120)
+    url = models.CharField(max_length=300)              # 다시 열 주소 (사이트 안의 /exam/... 만)
+    title = models.CharField(max_length=200, blank=True)
+    answers = models.JSONField(default=dict)            # {문제 ID: 고른 보기 번호}
+    flags = models.JSONField(default=list)              # 표시한 문제 ID
+    current = models.CharField(max_length=20, blank=True)   # 멈춘 문제 ID
+    total = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'key')
+
+    @property
+    def answered(self):
+        return len(self.answers or {})
+
+    @property
+    def pct(self):
+        return round(self.answered / self.total * 100) if self.total else 0
+
+    def __str__(self):
+        return f'{self.user} {self.key} {self.answered}/{self.total}'

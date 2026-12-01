@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404, reverse, redirect
-from .models import Exam, Question, ExamResult, Category
+from .models import Exam, Question, ExamResult, Category, QuizProgress
 from django.http import JsonResponse, HttpResponse
 from django.contrib.auth.decorators import login_required
 from accounts.decorators import user_is_approved
@@ -35,15 +35,20 @@ def visible_questions(user):
 @login_required
 @user_is_approved
 def exam_list(request):
-    exams = visible_exams(request.user).order_by('display_order', 'date_created')
-    attempted_exam_ids = set(
-        ExamResult.objects.filter(user=request.user, exam__isnull=False)
-        .values_list('exam_id', flat=True)
-        .distinct()
-    )
+    """회차별 풀기: 회차 카드 (문제 수 · 내 최근 점수 · 풀던 중이면 이어 풀기)."""
+    exams = list(visible_exams(request.user).annotate(n=Count('questions')).order_by('display_order', 'date_created'))
+    mine = {}
+    for r in ExamResult.objects.filter(user=request.user, exam__isnull=False).order_by('date_taken', 'id'):
+        mine[r.exam_id] = {'pct': result_counts(r)[2], 'count': mine.get(r.exam_id, {}).get('count', 0) + 1}
+    progress = progress_by_key(request.user)
+    for e in exams:
+        e.mine = mine.get(e.id)
+        e.progress = progress.get(f'exam_{e.id}')
     return render(request, 'exam/exam_list.html', {
         'exams': exams,
-        'attempted_exam_ids': attempted_exam_ids,
+        'attempted_exam_ids': set(mine),
+        'question_total': sum(e.n for e in exams),
+        'in_progress': sum(1 for e in exams if e.progress),
     })
 
 @login_required
@@ -83,6 +88,8 @@ def question_list(request, exam_id):
         'exam': exam,
         'questions': page_obj,
         'page_obj': page_obj,
+        # 이어 풀기 키: 여러 쪽으로 나뉜 회차는 쪽마다 따로
+        'quiz_key': f'exam_{exam.id}' + (f'_p{page_obj.number}' if paginator.num_pages > 1 else ''),
     })
 
 @require_POST
@@ -136,6 +143,8 @@ def save_exam_results(request):
         num_noanswer=counts['noanswer'],
         detailed_results=details,
     )
+    if data.get('quiz_key'):   # 제출했으니 이어 풀기 기록은 지움
+        QuizProgress.objects.filter(user=request.user, key=str(data['quiz_key'])[:120]).delete()
     return JsonResponse({'status': 'ok', 'result_id': result.id})
 
 def result_title(result):
@@ -255,8 +264,20 @@ def result_analytics(request, result_id):
 @user_is_approved
 def category_list(request):
     # 볼 수 있는 문제가 하나도 없는 카테고리(특별 시험에만 있는 카테고리 등)는 목록에서 뺀다
-    categories = Category.objects.filter(question__in=visible_questions(request.user)).distinct().order_by('name')
-    return render(request, 'exam/category_list.html', {'categories': categories})
+    categories = list(Category.objects.filter(question__in=visible_questions(request.user))
+                      .annotate(n=Count('question')).order_by('name'))
+    results = list(ExamResult.objects.filter(user=request.user).order_by('date_taken', 'id'))
+    stats = {c['name']: c for c in category_stats(results)[0]}
+    progress = progress_by_key(request.user)
+    for c in categories:
+        c.stat = stats.get(c.name)
+        c.progress = progress.get(f'category_{c.id}')
+    return render(request, 'exam/category_list.html', {
+        'categories': categories,
+        'question_total': sum(c.n for c in categories),
+        'weak_count': sum(1 for c in categories if c.stat and not c.stat['few'] and c.stat['level'] == 'weak'),
+        'in_progress': sum(1 for c in categories if c.progress),
+    })
 
 @login_required
 @user_is_approved
@@ -275,7 +296,9 @@ def category_questions(request, category_name):
         question.is_bookmarked = bool(question.user_bookmarks)
     return render(request, 'exam/quiz_unified.html', {
         'category_name': category.name,
-        'questions': questions
+        'questions': questions,
+        # 이름(한글)을 slugify 하면 비어 버려 모든 카테고리가 같은 키가 되므로 ID 로
+        'quiz_key': f'category_{category.id}',
     })
 
 @login_required
@@ -303,7 +326,11 @@ def bookmarked_questions(request):
     filtered_bookmarks_list = list(filtered_bookmarks)
     filtered_count = len(filtered_bookmarks_list)
     has_active_filters = bool(selected_exam_ids or selected_category_ids)
+    # 이어 풀기 키: 필터가 다르면 다른 문제 묶음이므로 따로
+    bookmark_key = 'bookmarked' + ''.join(
+        f'_{tag}' + '-'.join(map(str, sorted(ids))) for tag, ids in (('e', selected_exam_ids), ('c', selected_category_ids)) if ids)
     return render(request, 'exam/quiz_unified.html', {
+        'quiz_key': bookmark_key[:120],
         'questions': filtered_bookmarks_list,
         'exam_filters': available_exam_filters,
         'category_filters': available_category_filters,
@@ -367,8 +394,9 @@ def question_home(request):
         {'title': '내 기록', 'en': 'My Records', 'text': '응시 기록 · 점수 추이 · 약한 파트', 'url': reverse('analytics_overview'),
          'icon': 'chart-line', 'count': f'{len(results)}회 응시'},
     ]
+    resume = QuizProgress.objects.filter(user=user).order_by('-updated_at').first()
     context = {
-        'menu': menu, 'exams': exams,
+        'menu': menu, 'exams': exams, 'resume': resume,
         'attempts': len(results),
         'avg_pct': round(sum(scores) / len(scores)) if scores else None,
         'answered': sum((r.num_correct or 0) + (r.num_incorrect or 0) for r in results),
@@ -378,6 +406,62 @@ def question_home(request):
         'wrong_total': wrong_total,
     }
     return render(request, 'exam/question_home.html', context)
+
+# ============ 이어 풀기 (풀다가 멈춘 상태 저장) ============
+MAX_PROGRESS_ANSWERS = MAX_QUESTIONS_PER_RESULT
+
+
+def progress_by_key(user):
+    return {p.key: p for p in QuizProgress.objects.filter(user=user)}
+
+
+def _progress_json(p):
+    return {'key': p.key, 'answers': p.answers, 'flags': p.flags, 'current': p.current,
+            'total': p.total, 'answered': p.answered, 'updated_at': localtime(p.updated_at).isoformat()}
+
+
+@login_required
+@user_is_approved
+def quiz_progress(request):
+    """GET ?key= → 저장된 진행 상태 (없으면 progress: null).
+    POST {key, url, title, answers: {문제ID: 번호}, flags: [문제ID], current, total} → 저장.
+    답·표시가 하나도 없거나 clear: true 면 지움."""
+    if request.method == 'GET':
+        p = QuizProgress.objects.filter(user=request.user, key=str(request.GET.get('key', ''))[:120]).first()
+        return JsonResponse({'status': 'ok', 'progress': _progress_json(p) if p else None})
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'GET 또는 POST'}, status=405)
+    try:
+        data = json.loads(request.body or b'{}')
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'status': 'error', 'message': 'Invalid JSON'}, status=400)
+    if not isinstance(data, dict) or not str(data.get('key') or '').strip():
+        return JsonResponse({'status': 'error', 'message': 'key 가 필요합니다.'}, status=400)
+    key = str(data['key']).strip()[:120]
+    raw_answers = data.get('answers') if isinstance(data.get('answers'), dict) else {}
+    answers = {}
+    for qid, num in list(raw_answers.items())[:MAX_PROGRESS_ANSWERS]:
+        if str(qid).isdigit() and isinstance(num, int) and 1 <= num <= 5:
+            answers[str(qid)] = num
+    flags = [str(q) for q in (data.get('flags') if isinstance(data.get('flags'), list) else [])
+             if str(q).isdigit()][:MAX_PROGRESS_ANSWERS]
+    if data.get('clear') or not (answers or flags):
+        QuizProgress.objects.filter(user=request.user, key=key).delete()
+        return JsonResponse({'status': 'ok', 'progress': None})
+    url = str(data.get('url') or '')[:300]
+    if not url.startswith('/exam/') or not url_has_allowed_host_and_scheme(url, allowed_hosts=None):
+        return JsonResponse({'status': 'error', 'message': '잘못된 주소입니다.'}, status=400)
+    current = str(data.get('current') or '')
+    try:
+        total = max(0, min(int(data.get('total') or 0), MAX_PROGRESS_ANSWERS))
+    except (TypeError, ValueError):
+        total = 0
+    p, _ = QuizProgress.objects.update_or_create(user=request.user, key=key, defaults={
+        'url': url, 'title': str(data.get('title') or '')[:200], 'answers': answers, 'flags': flags,
+        'current': current if current.isdigit() else '', 'total': max(total, len(answers)),
+    })
+    return JsonResponse({'status': 'ok', 'progress': _progress_json(p)})
+
 
 # ============ Results History & Analytics ============
 @login_required
@@ -416,9 +500,8 @@ def category_stats(results):
                 continue
             name = d.get('category') if d.get('category') not in (None, '', 'N/A') else '미분류'
             outcomes[name].append(d.get('result') == 'correct')
-    # 카테고리 풀기 링크는 실제 카테고리이고 주소 패턴(urls.py)에 맞는 이름에만 단다
-    category_names = {n for n in Category.objects.filter(name__in=outcomes).values_list('name', flat=True)
-                      if re.fullmatch(r'[\w\s\(\)가-힣%-]+', n)}
+    # 카테고리 풀기 링크는 실제 카테고리 이름에만 단다
+    category_names = set(Category.objects.filter(name__in=outcomes).values_list('name', flat=True))
     rows = []
     for name, seq in outcomes.items():
         graded, correct = len(seq), sum(seq)

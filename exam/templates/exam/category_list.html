@@ -1,68 +1,54 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}카테고리별 풀기 · ANExUS{% endblock %}
+
 {% block custom_css %}
+  <link href="{% static 'css/pages/exam_question_home.css' %}" rel="stylesheet" />
   <link href="{% static 'css/pages/exam_category_list.css' %}" rel="stylesheet" />
 {% endblock %}
 
 {% block page_content %}
+{# 문제은행 홈(question_home)과 같은 머리 · 카드 모양 #}
+<div class="qh-page">
+  <header class="qh-head">
+    <div class="qh-head-text">
+      <a class="qh-kicker qh-back" href="{% url 'question_home' %}"><i class="fas fa-chevron-left"></i> 문제은행</a>
+      <h1 class="qh-title">카테고리별 풀기</h1>
+      <p class="qh-sub">파트 하나만 골라 집중해서 풀어요. 정답률이 낮은 파트는 빨간색이에요.</p>
+    </div>
+    <dl class="qh-stats" aria-label="카테고리 요약">
+      <div><dt>파트</dt><dd>{{ categories|length }}<small>개</small></dd></div>
+      <div><dt>문제</dt><dd>{{ question_total }}<small>문제</small></dd></div>
+      <div><dt>약한 파트</dt><dd>{{ weak_count }}<small>개</small></dd></div>
+    </dl>
+  </header>
 
-<!-- Hero Section -->
-<div
-  class="hero-section position-relative d-flex flex-column justify-content-center align-items-center"
->
-  <div class="hero-overlay"></div>
-  <div class="hero-content text-center">
-    <h1 class="hero-title animate-fade-in">Categories</h1>
-    <p class="hero-subtitle animate-fade-in-delayed">
-      Explore our comprehensive collection of anesthesia categories.
-    </p>
-  </div>
-  <div class="hero-wave">
-    <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
-      <path
-        fill="currentColor"
-        d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-      ></path>
-    </svg>
-  </div>
-</div>
-
-<!-- Categories Section -->
-<div class="categories-section">
-  <div class="container">
-    <div class="row g-4">
-      {% for category in categories %}
-      <div class="col-md-6 col-lg-4">
-        <div class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-book-medical"></i>
-          </div>
-          <h3 class="category-title">{{ category }}</h3>
-          {% if user.is_authenticated and user.is_approved or user.is_authenticated and user.is_specially_approved %}
-          <a
-            href="{% url 'category_questions' category %}"
-            class="btn btn-feature"
-          >
-            Start Learning
-            <i class="fas fa-chevron-right ms-2"></i>
-          </a>
-          {% elif user.is_authenticated %}
-          <button class="btn btn-feature disabled" disabled title="관리자 승인 후 이용할 수 있습니다">
-            <span>승인 대기 중</span>
-            <i class="fas fa-user-clock ms-1"></i>
-          </button>
-          {% else %}
-          <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-feature">
-            <span>로그인 후 이용</span>
-            <i class="fas fa-sign-in-alt ms-1"></i>
-          </a>
-          {% endif %}
-        </div>
-      </div>
+  <section class="qh-section" aria-labelledby="qcTitle">
+    <h2 class="qh-section-title" id="qcTitle">파트 <small>내 정답률{% if in_progress %} · 풀던 파트 {{ in_progress }}개{% endif %}</small></h2>
+    <div class="qc-grid">
+      {% for c in categories %}
+      <a class="qc-card{% if c.stat %} lvl-{{ c.stat.level }}{% else %} is-new{% endif %}" href="{% url 'category_questions' c.name %}">
+        <span class="qc-top">
+          <span class="qc-icon"><i class="fas fa-layer-group"></i></span>
+          <span class="qc-body">
+            <b class="qc-name">{{ c.name }}</b>
+            <span class="qc-meta">{{ c.n }}문제{% if c.stat %} · 누적 {{ c.stat.graded }}회 풀이{% endif %}</span>
+          </span>
+        </span>
+        {% if c.progress %}
+        <span class="qc-resume" title="멈춘 문제·고른 보기 그대로 이어서"><i class="fas fa-history"></i> 이어 풀기 · {{ c.progress.answered }}/{{ c.progress.total }}</span>
+        {% endif %}
+        {% if c.stat %}
+        <span class="qc-score"><span class="qh-mini"><span style="width: {{ c.stat.pct }}%"></span></span><b>{{ c.stat.pct }}%</b>{% if c.stat.few %}<small>표본 적음</small>{% endif %}</span>
+        {% else %}
+        <span class="qc-score qc-todo">아직 안 풀었어요 <i class="fas fa-arrow-right"></i></span>
+        {% endif %}
+      </a>
+      {% empty %}
+      <p class="qc-empty">볼 수 있는 카테고리가 아직 없어요.</p>
       {% endfor %}
     </div>
-  </div>
+  </section>
 </div>
 {% endblock %}
-

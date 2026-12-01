@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .grading import answer_index, split_option_label
-from .models import Bookmark, Category, Exam, ExamResult, Question
+from .models import Bookmark, Category, Exam, ExamResult, Question, QuizProgress
 
 
 def make_question(exam, order, answer, category=None, text=None, **options):
@@ -404,13 +404,19 @@ class StatsTests(TestCase):
                              reverse('analytics_overview') + f'?exam={self.exam.id}', fetch_redirect_response=False)
         self.assertRedirects(self.client.get('/exam/analytics/exams/'), reverse('analytics_overview'))
 
-    def test_category_link_only_for_linkable_names(self):
-        Category.objects.create(name='A&B/C')
+    def test_any_category_name_is_linkable(self):
+        # 카테고리 주소는 어떤 이름이든 됨 ('·', '&', '/' 포함) — 예전엔 '감시·장비' 같은 이름에서 목록이 500 이었음
+        for name in ('A&B/C', '감시·장비'):
+            Category.objects.create(name=name)
         ExamResult.objects.create(user=self.user, exam=None, category_name='x', num_correct=1, num_incorrect=0, num_unanswered=0,
                                   detailed_results=[{'question_id': self.q[0].id, 'result': 'correct', 'category': 'A&B/C'}])
         page = self.client.get(reverse('analytics_overview'))
         self.assertEqual(page.status_code, 200)
-        self.assertFalse(page.context['categories'][0]['can_practice'])
+        self.assertTrue(page.context['categories'][0]['can_practice'])
+        for name in ('A&B/C', '감시·장비'):
+            res = self.client.get(reverse('category_questions', args=[name]))
+            self.assertEqual(res.status_code, 200, name)
+            self.assertEqual(res.context['category_name'], name)
 
 
 class BackfillMigrationTests(TestCase):
@@ -453,3 +459,87 @@ class BackfillMigrationTests(TestCase):
         details = ExamResult.objects.get(id=result.id).detailed_results
         self.assertEqual(details[0]['question_id'], q.id)
         self.assertNotIn('question_id', details[1])   # 너무 짧은 지문은 엉뚱한 문제와 맞추지 않는다
+
+
+class QuizProgressTests(TestCase):
+    """이어 풀기: 풀다가 멈춘 문제·고른 보기를 서버에 저장했다가 다시 열면 그대로."""
+
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user('u', 'u@x.com', 'pw', is_approved=True)
+        self.cat = Category.objects.create(name='감시·장비')
+        self.exam = Exam.objects.create(title='2025년 기출')
+        self.q = [make_question(self.exam, i, '가', self.cat) for i in range(1, 4)]
+        self.client.force_login(self.user)
+
+    def put(self, **body):
+        return self.client.post(reverse('quiz_progress'), json.dumps(body), content_type='application/json')
+
+    def get(self, key):
+        return self.client.get(reverse('quiz_progress'), {'key': key}).json()['progress']
+
+    def test_save_load_and_clear(self):
+        key = f'exam_{self.exam.id}'
+        self.assertIsNone(self.get(key))
+        res = self.put(key=key, url=f'/exam/{self.exam.id}/questions/', title='2025년 기출',
+                       answers={str(self.q[0].id): 2, str(self.q[1].id): 9, 'x': 1},   # 범위 밖·잘못된 값은 버림
+                       flags=[str(self.q[2].id), 'bad'], current=str(self.q[2].id), total=3)
+        self.assertEqual(res.status_code, 200, res.content)
+        p = self.get(key)
+        self.assertEqual(p['answers'], {str(self.q[0].id): 2})
+        self.assertEqual(p['flags'], [str(self.q[2].id)])
+        self.assertEqual((p['current'], p['total'], p['answered']), (str(self.q[2].id), 3, 1))
+        # 고칠 때마다 덮어씀 (한 사용자 · 한 화면에 하나)
+        self.put(key=key, url=f'/exam/{self.exam.id}/questions/', answers={str(self.q[0].id): 3}, total=3)
+        self.assertEqual(QuizProgress.objects.filter(user=self.user, key=key).count(), 1)
+        self.assertEqual(self.get(key)['answers'], {str(self.q[0].id): 3})
+        # 답·표시가 없거나 '처음부터 다시' 면 지움
+        self.put(key=key, clear=True)
+        self.assertIsNone(self.get(key))
+        self.put(key=key, url='/exam/', answers={}, flags=[])
+        self.assertFalse(QuizProgress.objects.exists())
+
+    def test_rejects_outside_urls_and_is_per_user(self):
+        for url in ('https://evil.example/', '//evil.example/exam/', '/accounts/logout/'):
+            self.assertEqual(self.put(key='k', url=url, answers={str(self.q[0].id): 1}).status_code, 400, url)
+        self.assertEqual(self.put(url='/exam/', answers={str(self.q[0].id): 1}).status_code, 400)   # key 없음
+        self.put(key='k', url='/exam/', answers={str(self.q[0].id): 1})
+        other = get_user_model().objects.create_user('o', 'o@x.com', 'pw', is_approved=True)
+        self.client.force_login(other)
+        self.assertIsNone(self.get('k'))
+
+    def test_submit_clears_progress(self):
+        key = f'exam_{self.exam.id}'
+        self.put(key=key, url='/exam/', answers={str(self.q[0].id): 1}, total=3)
+        self.client.post(reverse('save_exam_results'), json.dumps({
+            'exam_id': self.exam.id, 'question_ids': [q.id for q in self.q],
+            'answers': {str(self.q[0].id): 1}, 'quiz_key': key}), content_type='application/json')
+        self.assertIsNone(self.get(key))
+
+    def test_quiz_pages_have_distinct_keys(self):
+        # 카테고리 키는 이름(한글)이 아닌 ID — 예전엔 slugify 로 모두 'category_' 가 되어 서로 섞였음
+        res = self.client.get(reverse('category_questions', args=[self.cat.name]))
+        self.assertContains(res, f'data-quiz-key="category_{self.cat.id}"')
+        self.assertContains(res, 'id="qzResume"')
+        self.assertContains(res, f'data-progress-url="{reverse("quiz_progress")}"')
+        res = self.client.get(reverse('question_list', args=[self.exam.id]))
+        self.assertContains(res, f'data-quiz-key="exam_{self.exam.id}"')
+        res = self.client.get(reverse('bookmarked_questions'), {'category': [self.cat.id]})
+        self.assertContains(res, f'data-quiz-key="bookmarked_c{self.cat.id}"')
+
+    def test_lists_and_home_show_resume(self):
+        self.put(key=f'category_{self.cat.id}', url=f'/exam/categories/{self.cat.name}/', title=self.cat.name,
+                 answers={str(self.q[0].id): 1}, total=3)
+        self.put(key=f'exam_{self.exam.id}', url=f'/exam/{self.exam.id}/questions/', title='2025년 기출',
+                 answers={str(self.q[0].id): 1, str(self.q[1].id): 2}, total=3)
+        cats = self.client.get(reverse('category_list'))
+        self.assertEqual(cats.status_code, 200)
+        c = cats.context['categories'][0]
+        self.assertEqual((c.name, c.n, c.progress.answered), ('감시·장비', 3, 1))
+        self.assertContains(cats, '이어 풀기 · 1/3')
+        exams = self.client.get(reverse('exam_list'))
+        self.assertEqual(exams.context['exams'][0].progress.answered, 2)
+        self.assertContains(exams, '이어 풀기 · 2/3')
+        home = self.client.get(reverse('question_home'))
+        self.assertEqual(home.context['resume'].key, f'exam_{self.exam.id}')   # 가장 최근에 풀던 것
+        self.assertContains(home, 'qh-next-card is-resume')
