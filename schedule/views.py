@@ -1155,7 +1155,8 @@ def staff_api(request):
     remove 는 그날 명단에서만 빼고 고정 명단은 그대로.
     assign(name, room) · unassign(name, room) - 방킵. 한 사람은 하루에 한 방만 (다른 방으로 배정하면 옮겨짐).
     relief(room, slot, name, role, from_room?, from_slot?) - 커피·식사 교대 (slot: am | lunch | pm).
-      name 이 비면 그 칸을 비움. from_room·from_slot 을 주면 그 칸에서 옮겨 온 것 (원래 칸은 비움).
+      name 이 비면 그 칸을 비움. role=self 면 교대자 없이 '자체' (수술 사이 빈 시간에).
+      from_room·from_slot 을 주면 그 칸에서 옮겨 온 것 (원래 칸은 비움).
       한 사람이 여러 방의 교대를 맡을 수 있음.
     (수술별 마취의 자체는 schedule_update 의 anesthesiologist 로 저장)
     응답으로 그날의 명단·배정 전체를 돌려줌."""
@@ -1220,7 +1221,10 @@ def staff_api(request):
             from_room = re.sub(r"\s+", " ", str(data.get("from_room") or "")).strip()[:FIELD_MAX_LENGTHS["room"]]
             if from_room and data.get("from_slot") in RELIEF_SLOTS and (from_room, data.get("from_slot")) != (room, slot):
                 RoomRelief.objects.filter(user=user, date=day, room=from_room, slot=data.get("from_slot")).delete()
-            if name:
+            if data.get("role") == "self":   # 교대자 없이 자체로
+                RoomRelief.objects.update_or_create(user=user, date=day, room=room, slot=slot,
+                                                    defaults={"name": RoomRelief.SELF_NAME, "role": "self"})
+            elif name:
                 RoomRelief.objects.update_or_create(user=user, date=day, room=room, slot=slot,
                                                     defaults={"name": name, "role": role})
             else:

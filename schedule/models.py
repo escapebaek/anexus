@@ -130,15 +130,19 @@ class RoomKeeper(models.Model):
 
 class RoomRelief(models.Model):
     """그날 그 방의 커피·식사 교대 담당. slot: am(오전 커피) · lunch(점심 식사) · pm(오후 커피).
-    role 은 이름을 어느 명단에서 가져왔는지 (keeper 근무자·방킵 | anes 마취의) - 화면 색 구분용.
+    role 은 이름을 어느 명단에서 가져왔는지 (keeper 근무자·방킵 | anes 마취의) - 화면 색 구분용,
+    self 면 교대자 없이 자체로 (수술 사이 빈 시간에).
     방 이름으로 연결하므로 스케줄을 다시 올려도(같은 방 이름이면) 유지됨."""
     SLOT_CHOICES = [("am", "오전 커피"), ("lunch", "점심 식사"), ("pm", "오후 커피")]
+    # self: 교대자 없이 그 방 사람이 수술 사이 빈 시간에 자체로 (name 은 '자체')
+    ROLE_CHOICES = DutyStaff.ROLE_CHOICES + [("self", "자체")]
+    SELF_NAME = "자체"
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='room_reliefs')
     date = models.DateField()
     room = models.CharField(max_length=10)
     slot = models.CharField(max_length=10, choices=SLOT_CHOICES)
     name = models.CharField(max_length=50)
-    role = models.CharField(max_length=10, choices=DutyStaff.ROLE_CHOICES, default="keeper")
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="keeper")
 
     class Meta:
         unique_together = [("user", "date", "room", "slot")]

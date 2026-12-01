@@ -1712,3 +1712,18 @@ class RoomReliefTests(TestCase):
         res = self.client.get(reverse('schedule_dashboard'))
         self.assertContains(res, 'id="reliefBtn"')       # 현황판 헤더의 '교대' 버튼 (켜면 방마다 한 줄)
         self.assertContains(res, 'id="reliefPop"')
+        self.assertContains(res, 'id="reliefSelf" data-relief-pick="자체" data-role="self"')   # 선택 창의 '자체'
+        self.assertContains(res, 'class="self-chip" data-self-chip')                         # 끌어다 놓는 '자체'
+
+    def test_self_without_reliever(self):
+        # 교대자 없이 자체로: 이름은 '자체'로 고정, 다른 칸으로 옮기고 사람으로 바꾸고 비울 수 있음
+        s = self.state(action='relief', room='101', slot='lunch', name='아무거나', role='self')
+        self.assertEqual(s['reliefs'], {'101': {'lunch': {'name': '자체', 'role': 'self'}}})
+        s = self.state(action='relief', room='102', slot='pm', name='자체', role='self', from_room='101', from_slot='lunch')
+        self.assertEqual(s['reliefs'], {'102': {'pm': {'name': '자체', 'role': 'self'}}})
+        s = self.state(action='relief', room='102', slot='pm', name='김방킵', role='keeper')   # 사람으로 바꾸기
+        self.assertEqual(s['reliefs']['102']['pm'], {'name': '김방킵', 'role': 'keeper'})
+        s = self.state(action='relief', room='102', slot='pm', name='', role='self')          # 이름 없어도 자체
+        self.assertEqual(s['reliefs']['102']['pm'], {'name': '자체', 'role': 'self'})
+        s = self.state(action='relief', room='102', slot='pm', name='')                       # 비우기
+        self.assertEqual(s['reliefs'], {})

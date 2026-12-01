@@ -1334,3 +1334,44 @@ body.drag-relief .side-anes.is-drop .staff-body::before { content: "여기에 �
 .staff-help summary::before { content: "ⓘ "; }
 .staff-help summary:hover { color: var(--orb-primary); }
 .staff-help[open] summary { margin-bottom: 4px; }
+
+/* ----- 교대: 교대자 없이 '자체' (수술 사이 빈 시간에) ----- */
+.relief-name.rl-self { background: #ecfdf5; color: #047857; border-color: #a7f3d0; border-style: dashed; }
+.drag-ghost.is-self { background: #047857; }
+.self-chip-row { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; }
+.self-chip-row[hidden] { display: none; }
+.self-chip-row small { color: var(--orb-muted); font-size: 11px; line-height: 1.3; }
+.self-chip {
+  flex: none;
+  padding: 2px 9px;
+  border: 1px dashed #34d399;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.self-chip.is-drag-src { opacity: 0.45; }
+.relief-pop .rp-self {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  width: calc(100% - 8px);
+  margin: 4px 4px 2px;
+  padding: 5px 8px;
+  border: 1px dashed #34d399;
+  border-radius: 7px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.relief-pop .rp-self small { color: #059669; font-size: 11px; font-weight: 600; }
+.relief-pop .rp-self:hover { background: #d1fae5; }
+.relief-pop .rp-self.is-on { background: #047857; color: #fff; border-style: solid; }
+.relief-pop .rp-self.is-on small { color: #d1fae5; }
