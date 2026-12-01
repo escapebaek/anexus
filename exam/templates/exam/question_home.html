@@ -25,6 +25,18 @@
 
   <!-- 이어서 하기 -->
   <section class="qh-next" aria-label="이어서 하기">
+    {% if resume %}
+    <!-- 풀다가 멈춘 문제: 멈춘 문제·고른 보기 그대로 이어서 -->
+    <a class="qh-next-card is-resume" href="{{ resume.url }}">
+      <span class="qh-next-icon"><i class="fas fa-play"></i></span>
+      <span class="qh-next-body">
+        <span class="qh-next-label">풀던 문제 · {{ resume.updated_at|date:"m.d H:i" }}</span>
+        <b>{{ resume.title|default:"문제 풀이" }}</b>
+        <span class="qh-next-meta"><span class="qh-mini"><span style="width: {{ resume.pct }}%"></span></span>{{ resume.answered }} / {{ resume.total }}문제</span>
+      </span>
+      <span class="qh-next-go">이어 풀기 <i class="fas fa-chevron-right"></i></span>
+    </a>
+    {% endif %}
     {% if latest %}
     <a class="qh-next-card" href="{% url 'exam_results' %}?result_id={{ latest.id }}">
       <span class="qh-next-icon"><i class="fas fa-history"></i></span>

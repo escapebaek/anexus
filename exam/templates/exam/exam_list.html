@@ -1,80 +1,60 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}회차별 풀기 · ANExUS{% endblock %}
+
 {% block custom_css %}
+  <link href="{% static 'css/pages/exam_question_home.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/pages/exam_category_list.css' %}" rel="stylesheet" />
   <link href="{% static 'css/pages/exam_list.css' %}" rel="stylesheet" />
 {% endblock %}
 
 {% block page_content %}
+{# 문제은행 홈(question_home)과 같은 머리 · 카드 모양 #}
+<div class="qh-page">
+  <header class="qh-head">
+    <div class="qh-head-text">
+      <a class="qh-kicker qh-back" href="{% url 'question_home' %}"><i class="fas fa-chevron-left"></i> 문제은행</a>
+      <h1 class="qh-title">회차별 풀기</h1>
+      <p class="qh-sub">기출 회차를 실제 시험처럼 풀어요.</p>
+    </div>
+    <dl class="qh-stats" aria-label="회차 요약">
+      <div><dt>회차</dt><dd>{{ exams|length }}<small>개</small></dd></div>
+      <div><dt>문제</dt><dd>{{ question_total }}<small>문제</small></dd></div>
+      <div><dt>응시한 회차</dt><dd>{{ attempted_exam_ids|length }}<small>개</small></dd></div>
+    </dl>
+  </header>
 
-<!-- Exam Cards Section -->
-<div class="exam-section">
-  <div class="container">
-    <div class="row g-3 align-items-stretch">
-      {% for exam in exams %}
-      <div class="col-6 col-md-4 col-lg-3 col-xl-2 d-flex">
-        <div class="exam-card animate-fade-in w-100">
-          <div class="exam-icon">
-            <i class="fas fa-file-medical"></i>
-          </div>
-          <h3 class="exam-title">{{ exam.title }}</h3>
-          {% if exam.subtitle %}
-          <p class="exam-subtitle">{{ exam.subtitle }}</p>
-          {% endif %}
-          <a href="{% url 'exam_detail' exam.id %}" class="btn btn-exam">
-            View Details
-            <i class="fas fa-chevron-right ms-2"></i>
-          </a>
-          {% if exam.id in attempted_exam_ids %}
-          <a href="{% url 'analytics_overview' %}?exam={{ exam.id }}" class="btn btn-exam-analytics">
-            <i class="fas fa-chart-bar me-1"></i> Analytics
-          </a>
-          {% endif %}
-        </div>
+  <section class="qh-section" aria-labelledby="qeTitle">
+    <h2 class="qh-section-title" id="qeTitle">회차 <small>내 최근 점수{% if in_progress %} · 풀던 회차 {{ in_progress }}개{% endif %}</small></h2>
+    <div class="qc-grid">
+      {% for e in exams %}
+      <div class="qc-card qe-card{% if not e.mine %} is-new{% endif %}">
+        <a class="qe-link" href="{% url 'exam_detail' e.id %}">
+          <span class="qc-top">
+            <span class="qc-icon"><i class="fas fa-file-medical"></i></span>
+            <span class="qc-body">
+              <b class="qc-name">{{ e.title }}</b>
+              <span class="qc-meta">{% if e.subtitle %}{{ e.subtitle }} · {% endif %}{{ e.n }}문제{% if e.mine %} · {{ e.mine.count }}회 응시{% endif %}</span>
+            </span>
+          </span>
+        </a>
+        {% if e.progress %}
+        <span class="qc-resume" title="멈춘 문제·고른 보기 그대로 이어서"><i class="fas fa-history"></i> 이어 풀기 · {{ e.progress.answered }}/{{ e.progress.total }}</span>
+        {% endif %}
+        {% if e.mine %}
+        <span class="qc-score"><span class="qh-mini"><span style="width: {{ e.mine.pct }}%"></span></span><b>{{ e.mine.pct|floatformat:0 }}%</b></span>
+        {% else %}
+        <span class="qc-score qc-todo">아직 안 풀었어요 <i class="fas fa-arrow-right"></i></span>
+        {% endif %}
+        {% if e.mine %}
+        <a class="qe-analytics" href="{% url 'analytics_overview' %}?exam={{ e.id }}"><i class="fas fa-chart-bar"></i> 분석</a>
+        {% endif %}
       </div>
+      {% empty %}
+      <p class="qc-empty">볼 수 있는 회차가 아직 없어요.</p>
       {% endfor %}
     </div>
-  </div>
+  </section>
 </div>
-<script>
-  // Equalize exam-card heights per visual row, responsive-friendly
-  (function () {
-    function equalizeExamCardHeights() {
-      const cards = Array.from(document.querySelectorAll('.exam-card'));
-      if (!cards.length) return;
-
-      // Reset inline height to measure natural content height
-      cards.forEach((el) => (el.style.height = 'auto'));
-
-      // Group cards by their top position (i.e., rows)
-      const rows = new Map();
-      cards.forEach((el) => {
-        const top = Math.round(el.getBoundingClientRect().top);
-        const key = String(top);
-        if (!rows.has(key)) rows.set(key, []);
-        rows.get(key).push(el);
-      });
-
-      // For each row, set all heights to the tallest in that row
-      rows.forEach((els) => {
-        const rowMax = els.reduce((m, el) => Math.max(m, el.offsetHeight), 0);
-        els.forEach((el) => (el.style.height = rowMax + 'px'));
-      });
-    }
-
-    // Debounced resize handler
-    let resizeTimer;
-    function onResize() {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(equalizeExamCardHeights, 120);
-    }
-
-    // Run on DOM ready and after full load (fonts/images)
-    document.addEventListener('DOMContentLoaded', equalizeExamCardHeights);
-    window.addEventListener('load', equalizeExamCardHeights);
-    window.addEventListener('resize', onResize);
-  })();
-</script>
-
 {% endblock %}
-

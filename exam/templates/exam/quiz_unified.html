@@ -15,7 +15,9 @@
 
 <div class="qz-page"
      data-quiz-key="{% if quiz_key %}{{ quiz_key }}{% elif retry_of %}retry_{{ retry_of.id }}{% elif exam %}exam_{{ exam.id }}{% elif category_name %}category_{{ category_name|slugify }}{% else %}bookmarked{% endif %}"
-     data-default-mode="{% if exam %}exam{% else %}practice{% endif %}">
+     data-default-mode="{% if exam %}exam{% else %}practice{% endif %}"
+     data-title="{% if exam %}{{ exam.title }}{% elif category_name %}{{ category_name }}{% else %}북마크된 문제{% endif %}"
+     data-progress-url="{% url 'quiz_progress' %}">
 
   <!-- 머리말 + 풀이 설정 -->
   <header class="qz-head">
@@ -124,6 +126,12 @@
   {% endif %}
 
   {% if questions %}
+  <!-- 이어 풀기: 지난번에 멈춘 문제·고른 보기를 그대로 불러왔을 때 -->
+  <div class="qz-resume" id="qzResume" hidden role="status">
+    <i class="fas fa-history"></i>
+    <span id="qzResumeText"></span>
+    <button type="button" class="qz-resume-restart" id="qzRestart"><i class="fas fa-undo"></i> 처음부터 다시</button>
+  </div>
   <!-- 고정 막대: 진행도 · 타이머 · 번호판 · 제출 -->
   <div class="qz-bar" id="qzBar">
     <div class="qz-progress">
@@ -316,6 +324,43 @@
   let view = load('local', 'qz_view', 'single');
   const answers = load('session', ANSWERS_KEY, {});
   const flags = load('session', FLAGS_KEY, {});
+  // ---------- 이어 풀기: 고른 보기·표시·멈춘 문제를 서버에 저장 (다른 기기에서도 이어서) ----------
+  const PROGRESS_URL = page.dataset.progressUrl;
+  const csrfToken = function () { return document.querySelector('input[name="csrfmiddlewaretoken"]').value; };
+  let progressReady = false, progressDirty = false, saveTimer = null;
+  function progressBody() {
+    const present = {};
+    cards.forEach(function (c) { present[c.dataset.questionId] = true; });
+    const picked = {};
+    Object.keys(answers).forEach(function (q) { if (present[q]) picked[q] = answers[q]; });
+    return {
+      key: quizKey, url: location.pathname + location.search, title: page.dataset.title,
+      answers: picked, flags: Object.keys(flags).filter(function (q) { return present[q]; }),
+      current: cards[current] ? cards[current].dataset.questionId : '', total: cards.length
+    };
+  }
+  function postProgress(body, keepalive) {
+    return fetch(PROGRESS_URL, {
+      method: 'POST', keepalive: !!keepalive, credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+      body: JSON.stringify(body)
+    }).catch(function () { /* 저장 못 해도 이 탭에서는 계속 풀 수 있음 */ });
+  }
+  function scheduleSave() {
+    progressDirty = true;
+    if (!progressReady || submitting) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, 800);
+  }
+  function flushSave(keepalive) {
+    clearTimeout(saveTimer);
+    if (!progressReady || !progressDirty || submitting) return;
+    progressDirty = false;
+    postProgress(progressBody(), keepalive);
+  }
+  // 다른 탭·앱으로 가거나 창을 닫을 때 바로 저장
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSave(true); });
+  window.addEventListener('pagehide', function () { flushSave(true); });
 
   // 고정 막대·번호판이 상단 메뉴 바로 아래에 붙도록 높이를 CSS 변수로 전달
   function syncOffsets() {
@@ -430,6 +475,7 @@
     const nextBtn = cards[current].querySelector('[data-step="1"]');
     nextBtn.innerHTML = last ? '<i class="fas fa-paper-plane"></i> 제출' : '다음 <i class="fas fa-arrow-right"></i>';
     if (scroll !== false) scrollToCard(cards[current], view === 'all');
+    if (previous !== cards[current]) scheduleSave();   // 멈춘 문제 위치도 기억
   }
   function closeNav() { page.classList.remove('is-nav-open'); document.getElementById('qzNavToggle').setAttribute('aria-expanded', 'false'); }
 
@@ -457,12 +503,14 @@
     save('session', ANSWERS_KEY, answers);
     refreshCard(card);
     refreshProgress();
+    scheduleSave();
   }
   function toggleFlag(card) {
     const qid = card.dataset.questionId;
     if (flags[qid]) delete flags[qid]; else flags[qid] = true;
     save('session', FLAGS_KEY, flags);
     refreshCard(card);
+    scheduleSave();
   }
 
   form.addEventListener('change', function (e) {
@@ -557,6 +605,7 @@
       if (!confirm(msg)) return;
     }
     submitting = true;
+    clearTimeout(saveTimer);
     clearInterval(ticking);
     pauseVideosIn(document);
     document.getElementById('loadingOverlay').hidden = false;
@@ -564,6 +613,7 @@
     const payload = {
       {% if exam %}exam_id: {{ exam.id }}{% elif category_name %}category_name: "{{ category_name|escapejs }}"{% else %}category_name: "북마크된 문제"{% endif %},
       question_ids: questionIds,
+      quiz_key: quizKey,   // 제출하면 이어 풀기 기록을 지움
       answers: questionIds.reduce(function (acc, qid) { if (answers[qid] !== undefined) acc[qid] = answers[qid]; return acc; }, {})
     };
     fetch('/exam/save_exam_results/', {
@@ -597,6 +647,7 @@
       const btn = navGrid.querySelector('[data-target="' + qid + '"]'); if (btn) btn.remove();
       cards.splice(i, 1);
       delete answers[qid]; save('session', ANSWERS_KEY, answers);
+      scheduleSave();
       if (!cards.length) { location.reload(); return; }
       if (current >= cards.length) current = cards.length - 1;
       refreshProgress();
@@ -611,6 +662,55 @@
   setView(view === 'all' ? 'all' : 'single');
   refreshProgress();
   showCard(0, false);
+  // 저장된 진행 상태 불러오기: 멈춘 문제로 가고 고른 보기·표시를 그대로
+  function showResumeNotice(p) {
+    const box = document.getElementById('qzResume');
+    const when = new Date(p.updated_at);
+    const two = function (n) { return String(n).padStart(2, '0'); };
+    const stamp = two(when.getMonth() + 1) + '.' + two(when.getDate()) + ' ' + two(when.getHours()) + ':' + two(when.getMinutes());
+    document.getElementById('qzResumeText').innerHTML = '지난번 멈춘 곳부터 이어서 풀어요 · <b>' + p.answered + ' / ' + cards.length + '문제</b> 풀이 · ' + stamp + ' 저장';
+    box.hidden = false;
+    syncOffsets();
+  }
+  fetch(PROGRESS_URL + '?key=' + encodeURIComponent(quizKey), { credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      const p = data && data.progress;
+      if (p) {
+        const present = {};
+        cards.forEach(function (c) { present[c.dataset.questionId] = true; });
+        Object.keys(answers).forEach(function (q) { delete answers[q]; });
+        Object.keys(flags).forEach(function (q) { delete flags[q]; });
+        Object.keys(p.answers || {}).forEach(function (q) { if (present[q]) answers[q] = parseInt(p.answers[q], 10); });
+        (p.flags || []).forEach(function (q) { if (present[q]) flags[q] = true; });
+        save('session', ANSWERS_KEY, answers); save('session', FLAGS_KEY, flags);
+        cards.forEach(refreshCard);
+        refreshProgress();
+        const at = cards.findIndex(function (c) { return c.dataset.questionId === String(p.current); });
+        showCard(at >= 0 ? at : 0, at > 0);
+        progressDirty = false;
+        showResumeNotice(p);
+      } else if (Object.keys(answers).length) {
+        progressDirty = true;   // 이 탭에만 있던 답 → 서버에도 저장
+      }
+    })
+    .catch(function () { /* 불러오지 못하면 이 탭의 기록으로 */ })
+    .then(function () { progressReady = true; if (progressDirty) scheduleSave(); });
+  document.getElementById('qzRestart').addEventListener('click', function () {
+    if (!confirm('고른 답과 표시를 모두 지우고 처음부터 다시 풀까요?')) return;
+    Object.keys(answers).forEach(function (q) { delete answers[q]; });
+    Object.keys(flags).forEach(function (q) { delete flags[q]; });
+    drop('session', ANSWERS_KEY); drop('session', FLAGS_KEY);
+    clearTimeout(saveTimer);
+    progressDirty = false;
+    postProgress({ key: quizKey, clear: true });
+    cards.forEach(function (c) { ['answer', 'explanation', 'image', 'video'].forEach(function (n) { setPanel(c, n, false); }); });
+    cards.forEach(refreshCard);
+    refreshProgress();
+    document.getElementById('qzResume').hidden = true;
+    syncOffsets();
+    showCard(0);
+  });
 })();
 </script>
 {% endif %}

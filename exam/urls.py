@@ -1,4 +1,4 @@
-from django.urls import path, re_path
+from django.urls import path
 from . import views
 from .views import exam_results, save_exam_results
 
@@ -24,10 +24,12 @@ urlpatterns = [
     
     # category
     path('categories/', views.category_list, name='category_list'),
-    re_path(r'^categories/(?P<category_name>[\w\s\(\)가-힣%-]+)/$', views.category_questions, name='category_questions'),
+    # 카테고리 이름에 어떤 글자가 와도 되게 (예: '감시·장비', 'A/B')
+    path('categories/<path:category_name>/', views.category_questions, name='category_questions'),
     
     # bookmark
     path('bookmarked/', views.bookmarked_questions, name='bookmarked_questions'),
     path('bookmark/<int:question_id>/', views.toggle_bookmark, name='toggle_bookmark'),
-    path('question_home/', views.question_home, name='question_home')
+    path('question_home/', views.question_home, name='question_home'),
+    path('progress/', views.quiz_progress, name='quiz_progress'),   # 이어 풀기 저장·불러오기
 ]
