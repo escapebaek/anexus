@@ -250,15 +250,16 @@
         <span>문제 번호</span>
         <button type="button" class="qz-icon-btn qz-nav-close" id="qzNavClose" title="닫기"><i class="fas fa-times"></i></button>
       </div>
-      <div class="qz-nav-grid" id="qzNavGrid">
-        {% for question in questions %}<button type="button" data-target="{{ question.id }}">{{ forloop.counter }}</button>{% endfor %}
-      </div>
+      <!-- 범례·단축키: 번호판 아래에 두면 잘 안 보여서 제목 바로 아래로 -->
       <div class="qz-nav-legend">
         <span><i class="qz-dot is-answered"></i>푼 문제</span>
         <span><i class="qz-dot is-flagged"></i>표시</span>
         <span class="qz-practice-only"><i class="qz-dot is-wrong"></i>틀림</span>
       </div>
       <p class="qz-nav-keys"><kbd>1</kbd>~<kbd>5</kbd> 답 선택 · <kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>F</kbd> 표시</p>
+      <div class="qz-nav-grid" id="qzNavGrid">
+        {% for question in questions %}<button type="button" data-target="{{ question.id }}">{{ forloop.counter }}</button>{% endfor %}
+      </div>
     </aside>
     {% endif %}
   </div>

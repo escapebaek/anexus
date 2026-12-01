@@ -374,14 +374,14 @@
   background: var(--qz-flag);
 }
 .qz-nav-grid button.is-current { outline: 2px solid var(--qz-navy); outline-offset: 1px; color: var(--qz-ink); }
-.qz-nav-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-size: 0.74rem; color: var(--qz-muted); }
+.qz-nav-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 4px; font-size: 0.74rem; color: var(--qz-muted); }
 .qz-nav-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .qz-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; }
 .qz-dot.is-answered { background: #c9d6e6; }
 .qz-dot.is-flagged { background: var(--qz-flag); border-radius: 50%; }
 .qz-dot.is-wrong { background: #e8b7b8; }
 .qz-page.is-exam-mode .qz-practice-only { display: none; }
-.qz-nav-keys { margin: 8px 0 0; font-size: 0.72rem; color: var(--qz-muted); line-height: 1.7; }
+.qz-nav-keys { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--qz-line); font-size: 0.72rem; color: var(--qz-muted); line-height: 1.7; }
 .qz-nav-keys kbd {
   font-family: inherit;
   font-size: 0.7rem;
@@ -420,6 +420,7 @@
   .qz-nav-close { display: inline-flex; }
   .qz-nav-grid { grid-template-columns: repeat(8, 1fr); }
   .qz-nav-keys { display: none; }
+  .qz-nav-legend { margin-bottom: 10px; }   /* 단축키 줄이 없으면 범례 아래에 간격 */
 }
 
 @media (max-width: 640px) {
