@@ -48,6 +48,28 @@ def answer_index(correct_option):
     return None
 
 
+def answer_disputed(correct_option):
+    """정답에 이견이 있는 문제인지 (채점은 맨 앞 정답으로 그대로 함).
+    '나 (이견 있음)' · '라?/라(GPT5)' 처럼 확실하지 않다고 적었거나, '다/라(GPT5)' · '마(AI) / 다' 처럼
+    출처마다 정답이 다르거나, '다(GPT5)/미정' 처럼 한쪽은 미정이면 이견. 맨 앞부터 미정이면 '미정'(채점 제외)이라 이견 아님."""
+    text = (correct_option or "").replace("\u200b", "").replace("\ufeff", "").strip()
+    if answer_index(text) is None:
+        return False
+    if "이견" in text or "?" in text or "？" in text:
+        return True
+    letters = set()
+    for part in text.split("/"):
+        part = part.strip()
+        if not part:
+            continue
+        if part.startswith("미정"):
+            return True
+        index = answer_index(part)
+        if index:
+            letters.add(index)
+    return len(letters) > 1
+
+
 def _selected_index(value):
     try:
         index = int(value)

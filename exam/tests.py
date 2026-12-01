@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .grading import answer_index, split_option_label
+from .grading import answer_disputed, answer_index, split_option_label
 from .models import Bookmark, Category, Exam, ExamResult, Question, QuizProgress
 
 
@@ -106,7 +106,10 @@ class ExamViewTests(TestCase):
         wrong = {o['num']: o for o in items[1]['options']}
         self.assertTrue(wrong[1]['is_selected'] and not wrong[1]['is_answer'])
         self.assertTrue(wrong[2]['is_answer'])
-        self.assertEqual((page.context['correct'], page.context['total'], page.context['pct']), (1, 4, 25.0))
+        # 정답 미정(q3)은 채점에서 빼므로 분모에도 없음: 1 / 3
+        self.assertEqual((page.context['correct'], page.context['total'], page.context['pct']), (1, 3, 33.3))
+        self.assertEqual((page.context['noanswer_count'], page.context['disputed_count']), (1, 0))
+        self.assertContains(page, '정답 미정 1문항은 채점에서 제외')
         self.assertEqual(page.context['wrong_count'], 2)
         # 카테고리 정답률은 '정답 미정' 문제를 빼고 계산 (약리: 맞음 1 / 채점 2, 미분류: 0 / 1)
         cats = {c['name']: (c['correct'], c['graded']) for c in page.context['categories']}
@@ -543,3 +546,57 @@ class QuizProgressTests(TestCase):
         home = self.client.get(reverse('question_home'))
         self.assertEqual(home.context['resume'].key, f'exam_{self.exam.id}')   # 가장 최근에 풀던 것
         self.assertContains(home, 'qh-next-card is-resume')
+
+
+
+class NoAnswerAndDisputedTests(TestCase):
+    """정답 미정은 채점·분모에서 빼고(모두 맞히면 99/99 · 100%), 이견 있는 문항은 채점에 넣되 개수를 보여줌.
+    모든 화면(채점 결과 · 내 기록 · 문제은행 홈 · 회차 목록 · CSV)이 같은 기준."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user('u', 'u@x.com', 'pw', is_approved=True)
+        self.exam = Exam.objects.create(title='2025년 기출')
+        self.plain = make_question(self.exam, 1, '가')
+        self.undecided = make_question(self.exam, 2, '미정/라(GPT5)')        # 맨 앞부터 미정 → 채점 제외
+        self.split = make_question(self.exam, 3, '다/라(GPT5)')             # 출처마다 다름 → 이견, '다'로 채점
+        self.unsure = make_question(self.exam, 4, '나 (이견 있음)')           # 이견, '나'로 채점
+        self.client.force_login(self.user)
+
+    def test_disputed_rule(self):
+        for text in ('다/라(GPT5)', '나 (이견 있음)', '라?/라(GPT5)', '다(GPT5)/미정', '마(AI) / 다'):
+            self.assertTrue(answer_disputed(text), text)
+        for text in ('다/다(GPT5)', '다 / 다(AI)', '마(GPT5)/마(Paulchoe)', '라(Paulchoe)', '가', '미정/라(GPT5)', 'default', ''):
+            self.assertFalse(answer_disputed(text), text)
+
+    def test_all_right_is_100_and_notes_are_visible(self):
+        qs = [self.plain, self.undecided, self.split, self.unsure]
+        res = self.client.post(reverse('save_exam_results'), json.dumps({
+            'exam_id': self.exam.id, 'question_ids': [q.id for q in qs],
+            'answers': {str(self.plain.id): 1, str(self.undecided.id): 4, str(self.split.id): 3, str(self.unsure.id): 2}}),
+            content_type='application/json')
+        rid = res.json()['result_id']
+        page = self.client.get(reverse('exam_results') + f'?result_id={rid}')
+        ctx = page.context
+        self.assertEqual((ctx['correct'], ctx['total'], ctx['pct']), (3, 3, 100.0))
+        self.assertEqual((ctx['noanswer_count'], ctx['disputed_count'], ctx['check_count']), (1, 2, 3))
+        self.assertEqual([i['disputed'] for i in ctx['items']], [False, False, True, True])
+        self.assertContains(page, '미정 <b>1</b>')
+        self.assertContains(page, '이견 <b>2</b>')
+        self.assertContains(page, '정답 미정 1문항은 채점에서 제외 · 이견 2문항은 맨 앞 정답으로 채점')
+        self.assertContains(page, 'data-filter="check"')
+        # 내 기록 · 문제은행 홈 · 회차 목록 · CSV 도 같은 점수
+        overview = self.client.get(reverse('analytics_overview'))
+        row = overview.context['history'][0]
+        self.assertEqual((row['correct'], row['total'], row['score_percent'], row['noanswer'], row['disputed']), (3, 3, 100.0, 1, 2))
+        self.assertContains(overview, '미정 1')
+        self.assertEqual(self.client.get(reverse('question_home')).context['avg_pct'], 100)
+        self.assertEqual(self.client.get(reverse('exam_list')).context['exams'][0].mine['pct'], 100.0)
+        csv_text = self.client.get(reverse('export_analytics_csv')).content.decode()
+        self.assertIn(',3,0,0,1,2,3,100.0', csv_text)
+
+    def test_only_undecided_questions(self):
+        res = self.client.post(reverse('save_exam_results'), json.dumps({
+            'exam_id': self.exam.id, 'question_ids': [self.undecided.id], 'answers': {}}), content_type='application/json')
+        page = self.client.get(reverse('exam_results') + f'?result_id={res.json()["result_id"]}')
+        self.assertEqual(page.context['total'], 0)
+        self.assertContains(page, '채점할 문제가 없어요')

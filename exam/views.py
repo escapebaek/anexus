@@ -17,7 +17,7 @@ import re
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.timezone import localtime
 
-from .grading import grade, MAX_QUESTIONS_PER_RESULT
+from .grading import answer_disputed, grade, MAX_QUESTIONS_PER_RESULT
 
 
 def visible_exams(user):
@@ -152,10 +152,18 @@ def result_title(result):
 
 
 def result_counts(result):
-    """(맞음, 전체, 점수%) — 점수는 맞은 문제 / 전체 문제."""
-    total = (result.num_correct or 0) + (result.num_incorrect or 0) + (result.num_unanswered or 0) + (result.num_noanswer or 0)
+    """(맞음, 채점한 문제 수, 점수%) — 정답 미정 문항은 채점에서 빼므로 분모에도 넣지 않는다
+    (모두 맞히면 99/99 · 100%). 안 푼 문제는 틀린 것으로 센다. 모든 화면의 점수가 이 함수를 쓴다."""
+    total = (result.num_correct or 0) + (result.num_incorrect or 0) + (result.num_unanswered or 0)
     pct = round((result.num_correct or 0) / total * 100, 1) if total else 0
     return result.num_correct or 0, total, pct
+
+
+def result_notes(result):
+    """(정답 미정 수, 이견 있는 문항 수) — 미정은 채점 제외, 이견은 맨 앞 정답으로 채점에 포함."""
+    disputed = sum(1 for d in (result.detailed_results or [])
+                   if isinstance(d, dict) and d.get('result') != 'noanswer' and answer_disputed(d.get('correct_answer')))
+    return result.num_noanswer or 0, disputed
 
 
 def _selected_number(detail, question):
@@ -203,6 +211,7 @@ def exam_results(request):
             'correct_answer': detail.get('correct_answer') or '',
             'options': options,
             'is_bookmarked': question is not None and question.id in bookmarked,
+            'disputed': outcome != 'noanswer' and answer_disputed(detail.get('correct_answer')),
         })
         if outcome != 'noanswer':
             row = by_category[items[-1]['category'] or '미분류']
@@ -216,7 +225,12 @@ def exam_results(request):
         key=lambda c: (c['pct'], -c['graded'], c['name']))
     correct, total, pct = result_counts(result)
     wrong_count = (result.num_incorrect or 0) + (result.num_unanswered or 0)
+    noanswer_count = result.num_noanswer or 0
+    disputed_count = sum(1 for i in items if i['disputed'])
     return render(request, 'exam/exam_results.html', {
+        'noanswer_count': noanswer_count,
+        'disputed_count': disputed_count,
+        'check_count': noanswer_count + disputed_count,
         'result': result,
         'title': result_title(result),
         'items': items,
@@ -476,9 +490,11 @@ def history_rows(results):
     rows = []
     for r in sorted(results, key=lambda r: (r.date_taken, r.id), reverse=True):
         correct, total, pct = result_counts(r)
+        noanswer, disputed = result_notes(r)
         rows.append({
             'id': r.id, 'title': result_title(r), 'exam_id': r.exam_id, 'date_taken': r.date_taken,
             'correct': correct, 'total': total, 'score_percent': pct,
+            'noanswer': noanswer, 'disputed': disputed,
             'wrong': (r.num_incorrect or 0) + (r.num_unanswered or 0),
         })
     return rows
@@ -674,11 +690,12 @@ def export_analytics_csv(request):
     response['Content-Disposition'] = 'attachment; filename="exam_analytics.csv"'
     
     writer = csv.writer(response)
-    writer.writerow(['Date', 'Exam/Category', 'Correct', 'Incorrect', 'Unanswered', 'No Answer', 'Total', 'Score %'])
-    
+    # Total·Score 는 화면과 같은 기준 (정답 미정은 빼고 채점한 문제만), Disputed 는 이견 있는 문항 (채점 포함)
+    writer.writerow(['Date', 'Exam/Category', 'Correct', 'Incorrect', 'Unanswered', 'No Answer', 'Disputed', 'Total', 'Score %'])
+
     for r in results:
-        total = (r.num_correct or 0) + (r.num_incorrect or 0) + (r.num_unanswered or 0) + (r.num_noanswer or 0)
-        pct = round((r.num_correct / total) * 100, 1) if total else 0
+        _, total, pct = result_counts(r)
+        _, disputed = result_notes(r)
         exam_name = r.exam.title if r.exam else (r.category_name or 'N/A')
         writer.writerow([
             r.date_taken.strftime('%Y-%m-%d %H:%M'),
@@ -687,6 +704,7 @@ def export_analytics_csv(request):
             r.num_incorrect,
             r.num_unanswered,
             r.num_noanswer,
+            disputed,
             total,
             pct
         ])

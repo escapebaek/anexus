@@ -188,7 +188,7 @@
           <a class="sh-main" href="{% url 'exam_results' %}?result_id={{ r.id }}">
             <span class="sh-title" title="{{ r.title }}">{{ r.title }}</span>
             <span class="sh-date">{{ r.date_taken|date:"Y.m.d H:i" }}</span>
-            <span class="sh-score"><span class="sh-track"><span style="width: {{ r.score_percent }}%"></span></span><b>{{ r.score_percent|floatformat:0 }}%</b> <small>{{ r.correct }}/{{ r.total }}</small></span>
+            <span class="sh-score"><span class="sh-track"><span style="width: {{ r.score_percent }}%"></span></span><b>{{ r.score_percent|floatformat:0 }}%</b> <small>{{ r.correct }}/{{ r.total }}</small>{% if r.noanswer %} <small class="sh-note" title="정답 미정 · 채점 제외">미정 {{ r.noanswer }}</small>{% endif %}{% if r.disputed %} <small class="sh-note is-disputed" title="이견 있는 문항 · 맨 앞 정답으로 채점">이견 {{ r.disputed }}</small>{% endif %}</span>
           </a>
           <span class="sh-tools">
             {% if r.wrong %}<a class="sh-tool" href="{% url 'retry_result' r.id %}" title="이 기록의 오답 {{ r.wrong }}문제 다시 풀기"><i class="fas fa-redo"></i></a>{% endif %}
