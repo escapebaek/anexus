@@ -126,8 +126,36 @@ function calculateAll() {
   updateResult("esmo_bolus", (weight * getValue("esmo_bolus")) / getValue("esmo_conc"));
   updateResult("esmo_cont", (60 * weight * getValue("esmo_dr")) / (getValue("esmo_conc") * 1000));
   updateResult("labe_bolus", getValue("labe_bolus") / getValue("labe_conc"));
+  // Remimazolam (대한마취통증의학회 Newsletter 기준)
+  const remiConc = getValue("remi_conc");
+  updateResult("remi_ind6", (weight * 6) / remiConc);
+  updateResult("remi_ind12", (weight * 12) / remiConc);
+  updateResult("remi_maint", (weight * 1) / remiConc);
+  updateResult("remi_max", (weight * 2) / remiConc);
+  updateResult("remi_sed", 5 / remiConc);
+  updateResult("remi_sed_add", 2.5 / remiConc);
+  updateResult("remi_sed_ci", (weight * 0.5) / remiConc);
+  updateRemiBolus(weight, remiConc);
   updateResult("amio_inf1", (1 * 60) / getValue("amio_conc"));
   updateResult("amio_inf2", (0.5 * 60) / getValue("amio_conc"));
+}
+
+// Remimazolam 전신마취 bolus: 나이별 ED95 범위(mg/kg) → ml 범위. 나이를 넣어야 계산
+const REMI_ED95 = [[40, 0.25, 0.33], [60, 0.19, 0.25], [Infinity, 0.14, 0.19]];   // [나이 미만, 최소, 최대]
+function updateRemiBolus(weight, conc) {
+  const el = document.getElementById("remi_ed95_result");
+  const item = document.getElementById("remi_ed95_result_item");
+  if (!el) return;
+  const age = parseFloat(document.getElementById("age").value);
+  if (!(age >= 18) || !(conc > 0)) {
+    el.textContent = age >= 0 && age < 18 ? "성인만" : "나이 입력";
+    item.classList.remove("is-result");
+    return;
+  }
+  const [, lo, hi] = REMI_ED95.find(([limit]) => age < limit);
+  el.textContent = ((weight * lo) / conc).toFixed(1) + "–" + ((weight * hi) / conc).toFixed(1);
+  el.title = `${lo}–${hi} mg/kg${age > 80 ? " (80세 초과: 60–80세 기준, 감량 고려)" : ""}`;
+  item.classList.add("is-result");
 }
 
 function updateResult(baseId, value) {
@@ -217,7 +245,11 @@ const MIX = {
   esmo_conc: { amt: 100, unit: "mg", vol: 10, n: 1, cu: "mg", label: "100mg/10ml vial", dil: "NS",
     std: "원액 10mg/ml 그대로 (premix 2500mg/250ml 도 10mg/ml)" },
   labe_conc: { amt: 100, unit: "mg", vol: 20, n: 1, cu: "mg", label: "100mg/20ml vial", dil: "NS",
-    std: "원액 5mg/ml 그대로" }
+    std: "원액 5mg/ml 그대로" },
+  remi_conc: { amt: 50, unit: "mg", vol: 0, n: 1, cu: "mg", label: "50mg 분말", dil: "NS",
+    alt: [{ amt: 20, label: "20mg 분말" }],
+    std: "1–2 mg/ml — 50mg + NS 50ml(25ml) · 20mg + NS 20ml(10ml)",
+    note: "5mg/ml 로 진하게 타면 Hartmann·Plasma solution 라인 금지(침전) — NS·DS·DW" }
 };
 
 const MASS = { mcg: 0.001, mg: 1, g: 1000 };
@@ -234,6 +266,25 @@ function mixText(m, conc) {
   if (!(conc > 0)) return "농도를 입력하세요" + std;
   if (m.neat) return "<b>원액 사용</b>" + std;
 
+  const line = mixLine(m, conc);
+  // 다른 규격의 앰플·바이알 (alt: [{ amt, label, vol? }]) 도 함께
+  const alts = (m.alt || []).map((a) =>
+    '<span class="cx-mix-sub">또는 ' + mixLine(Object.assign({}, m, a), conc).replace(/<\/?b>/g, "") + "</span>").join("");
+  // 50ml 시린지 조제 (앰플 일부만 사용)
+  let syr = "";
+  if (m.syr && m.vol > 0) {
+    const total = convUnit(m.amt * m.n, m.unit, m.cu) / conc;
+    const stock = convUnit(m.amt, m.unit, m.cu) / m.vol;
+    const draw = (conc * 50) / stock;
+    if (draw < 50 && Math.abs(total - 50) > 0.5) {
+      syr = '<span class="cx-mix-sub">50ml 시린지: 원액 ' + fmt(draw) + "ml + " + m.dil + " " + fmt(50 - draw) + "ml</span>";
+    }
+  }
+  return line + alts + syr + std;
+}
+
+// 앰플(바이알) n개로 conc 를 만드는 한 줄
+function mixLine(m, conc) {
   const amtTotal = convUnit(m.amt * m.n, m.unit, m.cu);
   const total = amtTotal / conc;
   const drugVol = m.vol * m.n;
@@ -248,16 +299,7 @@ function mixText(m, conc) {
   } else {
     line = "<b>" + ampTxt + " + " + m.dil + " " + fmt(total - drugVol) + "ml</b> = 총 " + fmt(total) + "ml";
   }
-  // 50ml 시린지 조제 (앰플 일부만 사용)
-  let syr = "";
-  if (m.syr && m.vol > 0) {
-    const stock = convUnit(m.amt, m.unit, m.cu) / m.vol;
-    const draw = (conc * 50) / stock;
-    if (draw < 50 && Math.abs(total - 50) > 0.5) {
-      syr = '<span class="cx-mix-sub">50ml 시린지: 원액 ' + fmt(draw) + "ml + " + m.dil + " " + fmt(50 - draw) + "ml</span>";
-    }
-  }
-  return line + syr + std;
+  return line;
 }
 
 function updateMixes() {
@@ -301,7 +343,8 @@ const drugImages = {
   'sgx': { name: 'Sugammadex (Bridion)', image: 'images/sgx.jpg' },
   'nicar': { name: 'Nicardipine', image: 'images/nicar.jpg' },
   'esmo': { name: 'Esmolol', image: 'images/esmo.jpg' },
-  'labe': { name: 'Labetalol', image: 'images/labe.jpg' }
+  'labe': { name: 'Labetalol', image: 'images/labe.jpg' },
+  'remi': { name: 'Remimazolam (Byfavo)', image: 'images/remi.jpg' }
 };
 
 function openDrugModal(drugId) {
