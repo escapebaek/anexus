@@ -39,10 +39,8 @@ function calculateAll() {
     "vaso1",
     (60 * getValue("vaso_dr1")) / getValue("vaso_conc")
   );
-  updateResult(
-    "vaso2",
-    (weight * getValue("vaso_dr2")) / getValue("vaso_conc")
-  );
+  // Vasopressin: 정해 둔 주입 속도(3·6·9·12 ml/hr) → unit/min (체중 무관)
+  [3, 6, 9, 12].forEach((rate) => updateResult("vaso_r" + rate, (rate * getValue("vaso_conc")) / 60));
   updateResult("ppf1", (weight * 6) / getValue("ppf_conc"));
   updateResult("ppf2", (weight * 12) / getValue("ppf_conc"));
   updateResult("rftn1", (weight * 0.1 * 60) / getValue("rftn_conc"));
@@ -202,7 +200,7 @@ const MIX = {
   amio_conc: { amt: 150, unit: "mg", vol: 3, n: 6, cu: "mg", label: "150mg/3ml amp", dil: "D5W", title: "C.I.",
     std: "6@ + D5W 432ml = 450ml (2mg/ml)", note: "only D5W · &gt;2mg/ml은 중심정맥" },
   ephed_conc: { amt: 40, unit: "mg", vol: 1, n: 1, cu: "mg", label: "40mg/1ml amp", dil: "NS",
-    std: "1@ + NS 9ml = 10ml (4mg/ml)" },
+    std: "1@ + NS 7ml = 8ml (5mg/ml)" },
   ket_conc: { amt: 500, unit: "mg", vol: 10, n: 1, cu: "mg", label: "500mg/10ml vial", dil: "NS",
     std: "원액 50mg/ml · 희석 시 원액 1ml + NS 4ml = 10mg/ml" },
   etom_conc: { neat: true, cu: "mg", std: "원액 사용 — 20mg/10ml (2mg/ml)" },

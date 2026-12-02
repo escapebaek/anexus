@@ -94,7 +94,7 @@
           <div class="cx-card-body">
             <div class="cx-input">
               <label>Conc (mg/ml)</label>
-              <input type="number" id="ephed_conc" value="4" step="0.1" />
+              <input type="number" id="ephed_conc" value="5" step="0.1" />
             </div>
             <div class="cx-input">
               <label>Bolus (mg)</label>
@@ -118,27 +118,36 @@
           <div class="cx-card-body">
             <div class="cx-input">
               <label>Conc (unit/ml)</label>
-              <input type="number" id="vaso_conc" value="1" step="0.01" />
+              <input type="number" id="vaso_conc" value="0.2" step="0.01" />
             </div>
             <div class="cx-input">
               <label>Rate (unit/min)</label>
               <input type="number" id="vaso_dr1" data-range="0.01,0.04" value="0.04" step="0.001" />
             </div>
-            <div class="cx-input">
-              <label>Rate (unit/kg/hr)</label>
-              <input type="number" id="vaso_dr2" value="0.04" step="0.001" />
-            </div>
           </div>
           <details class="cx-mix"><summary>MIX 조제법</summary><div class="cx-mix-body" id="vaso_conc_mix"></div></details>
-          <p class="cx-info">성인 표준: 0.01–0.04 unit/min (체중 무관) · unit/kg/hr는 주로 소아</p>
+          <p class="cx-info">C.I. 3 · 6 · 9 · 12 ml/hr (0.2 unit/ml → 0.01–0.04 unit/min) · 체중 무관</p>
           <div class="cx-results">
-            <div class="cx-res" id="vaso1_result_item">
-              <div class="cx-res-label"><i class="fas fa-tint"></i> unit/min → ml/hr</div>
-              <div class="cx-res-value" id="vaso1_result">-</div>
+            <!-- 정해 둔 주입 속도(ml/hr)마다 들어가는 양(unit/min) -->
+            <div class="cx-res" id="vaso_r3_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 3 ml/hr (unit/min)</div>
+              <div class="cx-res-value" id="vaso_r3_result">-</div>
             </div>
-            <div class="cx-res" id="vaso2_result_item">
-              <div class="cx-res-label"><i class="fas fa-tint"></i> unit/kg/hr → ml/hr</div>
-              <div class="cx-res-value" id="vaso2_result">-</div>
+            <div class="cx-res" id="vaso_r6_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 6 ml/hr (unit/min)</div>
+              <div class="cx-res-value" id="vaso_r6_result">-</div>
+            </div>
+            <div class="cx-res" id="vaso_r9_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 9 ml/hr (unit/min)</div>
+              <div class="cx-res-value" id="vaso_r9_result">-</div>
+            </div>
+            <div class="cx-res" id="vaso_r12_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 12 ml/hr (unit/min)</div>
+              <div class="cx-res-value" id="vaso_r12_result">-</div>
+            </div>
+            <div class="cx-res" id="vaso1_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> 입력 Rate → ml/hr</div>
+              <div class="cx-res-value" id="vaso1_result">-</div>
             </div>
           </div>
         </div>
@@ -495,7 +504,7 @@
             </div>
             <div class="cx-input">
               <label>Dose (mg/kg)</label>
-              <input type="number" id="etom_dose" data-range="0.2,0.3" value="0.3" step="0.05" />
+              <input type="number" id="etom_dose" data-range="0.2,0.3" value="0.2" step="0.05" />
             </div>
           </div>
         <details class="cx-mix"><summary>MIX 조제법</summary><div class="cx-mix-body" id="etom_conc_mix"></div></details>
