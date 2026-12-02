@@ -318,7 +318,7 @@ function cardHtml(drug) {
 }
 
 // 종류별 묶음 (위 칩으로 바로 이동). 성인 카드(_adult_cards.html)와 같은 순서·이름·아이콘
-// (승압·강심 → 강압·항부정맥 → 유도·마취제 → 진통제 → 진정제 → 근이완·역전 → 전해질·지혈 → 응급·기타,
+// (승압·강심 → 강압·항부정맥 → 유도·마취제 → 진통제 → 진정제 → 근이완·역전 → 국소마취제 → 전해질·지혈 → 응급·기타,
 //  소아에 없는 묶음은 건너뜀). 순서는 calculator/tests.py 가 확인함
 const GROUPS = [
   { cat: "induction", ko: "유도·마취제", en: "Induction · Hypnotics", icon: "fa-syringe" },

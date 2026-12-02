@@ -494,3 +494,13 @@
   .cx-chips { margin: -0.5rem -0.5rem 0.6rem; padding: 0.5rem; }
   .cx-mode-hint, .cx-conc-note { flex-basis: 100%; }
 }
+
+/* ===== 국소마취제 최대 용량 ===== */
+.cx-group[data-cat="local"] { --cx-cat: #8a5a1f; }
+.cx-check { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.7rem; font-weight: 600; color: var(--cx-text); cursor: pointer; }
+.cx-check input { width: 15px; height: 15px; accent-color: var(--cx-dark); }
+.cx-check-na { color: var(--cx-muted); font-weight: 500; cursor: default; }
+.cx-la-basis { font-weight: 700; color: var(--cx-dark); }
+.cx-res.is-la-warn .cx-res-value { background: #d97706; }
+.cx-res.is-la-danger .cx-res-value { background: #dc2626; }
+.cx-la input[id$="_used"]::placeholder { color: #b6c0cc; }

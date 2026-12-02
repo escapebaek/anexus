@@ -62,7 +62,7 @@
     const groups = [...currentGrid().querySelectorAll(".cx-group")];
     chips.innerHTML = groups.map((g) =>
       `<button type="button" class="cx-chip" data-cat="${g.dataset.cat}" data-target="${g.id}">` +
-      `${g.dataset.label}<small>${g.querySelectorAll(".cx-card").length}</small></button>`).join("");
+      `${g.dataset.label}<small>${g.querySelectorAll(".cx-card:not(.cx-la-sum)").length}</small></button>`).join("");
     markActiveChip();
   }
 
