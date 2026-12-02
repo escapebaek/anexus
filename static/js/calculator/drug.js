@@ -246,9 +246,10 @@ const MIX = {
     std: "원액 10mg/ml 그대로 (premix 2500mg/250ml 도 10mg/ml)" },
   labe_conc: { amt: 100, unit: "mg", vol: 20, n: 1, cu: "mg", label: "100mg/20ml vial", dil: "NS",
     std: "원액 5mg/ml 그대로" },
-  remi_conc: { amt: 50, unit: "mg", vol: 0, n: 1, cu: "mg", label: "50mg 분말", dil: "NS", syr: false,
-    std: "1ⓥ(50mg) + NS 10ml = 5mg/ml · 진정용 1ⓥ + NS 50ml = 1mg/ml",
-    note: "5mg/ml 는 Hartmann·Plasma solution 라인 금지(침전) — NS·DS·DW" }
+  remi_conc: { amt: 50, unit: "mg", vol: 0, n: 1, cu: "mg", label: "50mg 분말", dil: "NS",
+    alt: [{ amt: 20, label: "20mg 분말" }],
+    std: "1–2 mg/ml — 50mg + NS 50ml(25ml) · 20mg + NS 20ml(10ml)",
+    note: "5mg/ml 로 진하게 타면 Hartmann·Plasma solution 라인 금지(침전) — NS·DS·DW" }
 };
 
 const MASS = { mcg: 0.001, mg: 1, g: 1000 };
@@ -265,6 +266,25 @@ function mixText(m, conc) {
   if (!(conc > 0)) return "농도를 입력하세요" + std;
   if (m.neat) return "<b>원액 사용</b>" + std;
 
+  const line = mixLine(m, conc);
+  // 다른 규격의 앰플·바이알 (alt: [{ amt, label, vol? }]) 도 함께
+  const alts = (m.alt || []).map((a) =>
+    '<span class="cx-mix-sub">또는 ' + mixLine(Object.assign({}, m, a), conc).replace(/<\/?b>/g, "") + "</span>").join("");
+  // 50ml 시린지 조제 (앰플 일부만 사용)
+  let syr = "";
+  if (m.syr && m.vol > 0) {
+    const total = convUnit(m.amt * m.n, m.unit, m.cu) / conc;
+    const stock = convUnit(m.amt, m.unit, m.cu) / m.vol;
+    const draw = (conc * 50) / stock;
+    if (draw < 50 && Math.abs(total - 50) > 0.5) {
+      syr = '<span class="cx-mix-sub">50ml 시린지: 원액 ' + fmt(draw) + "ml + " + m.dil + " " + fmt(50 - draw) + "ml</span>";
+    }
+  }
+  return line + alts + syr + std;
+}
+
+// 앰플(바이알) n개로 conc 를 만드는 한 줄
+function mixLine(m, conc) {
   const amtTotal = convUnit(m.amt * m.n, m.unit, m.cu);
   const total = amtTotal / conc;
   const drugVol = m.vol * m.n;
@@ -279,16 +299,7 @@ function mixText(m, conc) {
   } else {
     line = "<b>" + ampTxt + " + " + m.dil + " " + fmt(total - drugVol) + "ml</b> = 총 " + fmt(total) + "ml";
   }
-  // 50ml 시린지 조제 (앰플 일부만 사용)
-  let syr = "";
-  if (m.syr && m.vol > 0) {
-    const stock = convUnit(m.amt, m.unit, m.cu) / m.vol;
-    const draw = (conc * 50) / stock;
-    if (draw < 50 && Math.abs(total - 50) > 0.5) {
-      syr = '<span class="cx-mix-sub">50ml 시린지: 원액 ' + fmt(draw) + "ml + " + m.dil + " " + fmt(50 - draw) + "ml</span>";
-    }
-  }
-  return line + syr + std;
+  return line;
 }
 
 function updateMixes() {
