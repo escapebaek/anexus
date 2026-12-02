@@ -43,7 +43,7 @@
   /* 당직: 초록 - 진행중(남색)·예정(보라)·Hold(빨강)·방킵(청록)·마취의(파랑)와 구분 */
   --st-oncall: #2b9348;
   --st-oncall-strong: #1c7a37;
-  --st-oncall-bg: #d6f2df;
+  --st-oncall-bg: #e1f5e7;
 
   /* 현황판은 사이트 본문 폭을 넘어 화면 너비를 씀 (최대 1920px) */
   width: min(1920px, calc(100vw - 32px));
@@ -340,28 +340,16 @@ tr.is-hold .op-bar { background: var(--st-hold-bg); color: #9b2c2c; border-left:
 /* Hold 수술 행: 빨간색 사선 무늬 */
 tr.is-hold > td { background: repeating-linear-gradient(-45deg, #fff6f6 0 7px, #fde3e3 7px 14px); }
 /* 당직으로 넘길 수술 행: 초록 바탕 + 양 끝 굵은 띠 */
-tr.is-oncall > td { background-color: var(--st-oncall-bg); border-top: 1px solid #a8dfb9; border-bottom: 1px solid #a8dfb9; }
-tr.is-oncall > td.c-time { box-shadow: inset 6px 0 0 var(--st-oncall-strong); }
-tr.is-oncall > td:last-child { box-shadow: inset -7px 0 0 var(--st-oncall-strong); }
-/* 당직으로 넘길 수술: 방 칸도 초록, 수술명 바에 초록 테두리 */
+/* 크기가 바뀌지 않게 테두리·줄 추가 없이 바탕색과 안쪽 그림자(inset)만 씀 */
+tr.is-oncall > td { background-color: var(--st-oncall-bg); }
+tr.is-oncall > td.c-time { box-shadow: inset 5px 0 0 var(--st-oncall); }
+tr.is-oncall > td:last-child { box-shadow: inset -5px 0 0 var(--st-oncall); }
+/* 당직으로 넘길 수술: 방 칸도 연한 초록, 수술명 바에 얇은 초록 테두리 */
 .main-row.is-oncall:not(.is-hold) .c-room { background: var(--st-oncall-bg) !important; color: var(--st-oncall-strong) !important; }
-tr.is-oncall:not(.is-hold) .op-bar { box-shadow: 0 0 0 2px var(--st-oncall), 0 2px 8px rgba(43, 147, 72, 0.35); }
-/* 당직으로 넘길 수술이 남아 있는 방: 방 칸 오른쪽에 굵은 초록 띠 */
-tbody.room.has-oncall .main-row .c-room { box-shadow: inset -7px 0 0 var(--st-oncall); }
+tr.is-oncall:not(.is-hold) .op-bar { box-shadow: 0 0 0 1.5px var(--st-oncall); }
+/* 당직으로 넘길 수술이 남아 있는 방: 방 칸 오른쪽에 초록 띠 */
+tbody.room.has-oncall .main-row .c-room { box-shadow: inset -5px 0 0 var(--st-oncall); }
 .main-row.is-hold .c-room { box-shadow: inset 5px 0 0 var(--st-hold) !important; }
-/* 펼친 방 맨 위: 당직으로 넘어가는 방 띠 */
-.orb-table tbody tr.oncall-banner > td {
-  height: auto;
-  padding: 4px 10px;
-  background: var(--st-oncall);
-  color: #fff;
-  font-size: 12px;
-  text-align: left;
-  border-bottom: none;
-}
-tr.oncall-banner b { font-weight: 800; margin-right: 4px; }
-.orb-table tbody tr.oncall-banner > td { background: linear-gradient(90deg, var(--st-oncall-strong), var(--st-oncall)); font-size: 12.5px; padding: 5px 10px; letter-spacing: 0.01em; }
-tr.oncall-banner span { opacity: 0.9; }
 /* 수술명 앞 글자 표시 */
 .op-tag {
   display: inline-block;
@@ -377,7 +365,7 @@ tr.oncall-banner span { opacity: 0.9; }
 .tag-hold { background: var(--st-hold); }
 /* Hold 바 위의 경과·종료 예정 글자: 빨간 바탕에서도 읽히게 */
 tr.is-hold .op-bar .eta, tr.is-hold .op-bar .eta * { color: #822727 !important; }
-.tag-oncall { background: var(--st-oncall); box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--st-oncall); font-weight: 800; }
+.tag-oncall { background: var(--st-oncall); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); }
 .sub-row { cursor: pointer; }
 .sub-row:hover td, .sub-row:hover th { background: #f3f5fa; }
 .sub-row .room-flags { margin-top: 2px; }
