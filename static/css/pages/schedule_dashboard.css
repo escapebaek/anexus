@@ -344,11 +344,12 @@ tr.is-hold > td { background: repeating-linear-gradient(-45deg, #fff6f6 0 7px, #
 tr.is-oncall > td { background-color: var(--st-oncall-bg); }
 tr.is-oncall > td.c-time { box-shadow: inset 5px 0 0 var(--st-oncall); }
 tr.is-oncall > td:last-child { box-shadow: inset -5px 0 0 var(--st-oncall); }
-/* 당직으로 넘길 수술: 방 칸도 연한 초록, 수술명 바에 얇은 초록 테두리 */
-.main-row.is-oncall:not(.is-hold) .c-room { background: var(--st-oncall-bg) !important; color: var(--st-oncall-strong) !important; }
+/* 당직으로 넘길 수술: 수술명 바에 얇은 초록 테두리, 진행 중이면 바 자체를 초록으로 */
 tr.is-oncall:not(.is-hold) .op-bar { box-shadow: 0 0 0 1.5px var(--st-oncall); }
-/* 당직으로 넘길 수술이 남아 있는 방: 방 칸 오른쪽에 초록 띠 */
-tbody.room.has-oncall .main-row .c-room { box-shadow: inset -5px 0 0 var(--st-oncall); }
+tr.is-oncall:not(.is-hold) .op-ongoing { background: var(--st-oncall); box-shadow: 0 2px 8px rgba(43, 147, 72, 0.3); }
+tr.is-oncall .op-ongoing .tag-oncall { background: var(--st-oncall-strong); }
+/* 당직으로 넘어가는 방: 방 칸(번호)을 진행 상태와 상관없이 초록으로 — 몇 방인지 한눈에 세기 쉽게 */
+tbody.room.has-oncall .main-row:not(.is-hold) .c-room { background: var(--st-oncall) !important; color: #fff !important; box-shadow: none; }
 .main-row.is-hold .c-room { box-shadow: inset 5px 0 0 var(--st-hold) !important; }
 /* 수술명 앞 글자 표시 */
 .op-tag {
