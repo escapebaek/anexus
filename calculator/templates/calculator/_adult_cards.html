@@ -516,6 +516,62 @@
             </div>
           </div>
         </div>
+        <!-- Remimazolam (참고: 대한마취통증의학회 Newsletter, Refresher Courses - Update in sedative drugs) -->
+        <div class="cx-card">
+          <div class="cx-card-head">
+            <div class="cx-icon"><i class="fas fa-syringe"></i></div>
+            <h3 onclick="AdultCalc.openDrugModal('remi')">Remimazolam (Byfavo)</h3>
+          </div>
+          <div class="cx-card-body">
+            <div class="cx-input">
+              <label>Conc (mg/ml)</label>
+              <input type="number" id="remi_conc" value="5" step="0.5" />
+            </div>
+          </div>
+          <details class="cx-mix"><summary>MIX 조제법</summary><div class="cx-mix-body" id="remi_conc_mix"></div></details>
+          <p class="cx-info">전신마취: 유도 6 또는 12 mg/kg/hr (의식 소실까지) → 유지 1 mg/kg/hr, 반응 보며 조절 (최대 2 mg/kg/hr) | 진정(30분 이내 시술): 5mg 1분 이상 → 필요 시 2.5mg 15초 이상, 2분 이상 간격</p>
+          <details class="cx-caution"><summary>감량 · 주의 · 역전</summary><p>
+            <b>감량</b>: BMI &gt;22, 고령(&gt;79세), 알부민 &lt;3.6 g/dl, ASA III·IV (진정 시작 2.5–5mg, 추가 1.25–2.5mg). 여성은 증량이 필요할 수 있음. 간·신기능 저하는 조절 불필요.<br>
+            <b>Bolus(ED95, 비공식)</b>: &lt;40세 0.25–0.33 · 40–60세 0.19–0.25 · 60–80세 0.14–0.19 mg/kg.
+            <b>진정 C.I.(비공식)</b>: 초기 0.075 mg/kg → 유지 0.5 mg/kg/hr, 추가 0.0325 mg/kg.<br>
+            <b>침전</b>: pH 4.0 초과 용액에서 침전 — 5 mg/ml 는 Hartmann·Plasma solution 라인 금지(NS·DS·DW 사용), 1 mg/ml 는 대부분 가능.<br>
+            <b>역전</b>: Flumazenil 0.2mg 15초에 걸쳐, 60초 후 의식이 충분하지 않으면 0.2mg 씩 최대 4회 추가(총 1mg).
+          </p></details>
+          <div class="cx-results">
+            <div class="cx-res" id="remi_ind6_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 유도 6 mg/kg/hr (ml/hr)</div>
+              <div class="cx-res-value" id="remi_ind6_result">-</div>
+            </div>
+            <div class="cx-res" id="remi_ind12_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 유도 12 mg/kg/hr (ml/hr)</div>
+              <div class="cx-res-value" id="remi_ind12_result">-</div>
+            </div>
+            <div class="cx-res" id="remi_maint_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 유지 1 mg/kg/hr (ml/hr)</div>
+              <div class="cx-res-value" id="remi_maint_result">-</div>
+            </div>
+            <div class="cx-res" id="remi_max_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 최대 2 mg/kg/hr (ml/hr)</div>
+              <div class="cx-res-value" id="remi_max_result">-</div>
+            </div>
+            <div class="cx-res" id="remi_ed95_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> Bolus ED95 · 나이별 (ml)</div>
+              <div class="cx-res-value" id="remi_ed95_result">-</div>
+            </div>
+            <div class="cx-res" id="remi_sed_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> 진정 5mg (ml)</div>
+              <div class="cx-res-value" id="remi_sed_result">-</div>
+            </div>
+            <div class="cx-res" id="remi_sed_add_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> 진정 추가 2.5mg (ml)</div>
+              <div class="cx-res-value" id="remi_sed_add_result">-</div>
+            </div>
+            <div class="cx-res" id="remi_sed_ci_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 진정 C.I. 0.5 mg/kg/hr (ml/hr)</div>
+              <div class="cx-res-value" id="remi_sed_ci_result">-</div>
+            </div>
+          </div>
+        </div>
   </div>
 </section>
 <section class="cx-group" id="adult-analgesic" data-cat="analgesic" data-label="진통제">
