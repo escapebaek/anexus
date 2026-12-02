@@ -136,8 +136,52 @@ function calculateAll() {
   updateResult("remi_sed_add", 2.5 / remiConc);
   updateResult("remi_sed_ci", (weight * 0.5) / remiConc);
   updateRemiBolus(weight, remiConc);
+  updateLocalAnesthetics(weight);
   updateResult("amio_inf1", (1 * 60) / getValue("amio_conc"));
   updateResult("amio_inf2", (0.5 * 60) / getValue("amio_conc"));
+}
+
+// ===== 국소마취제 최대 용량 (block) =====
+// [mg/kg, 1회 최대 mg] — plain / epinephrine 포함. 흔히 쓰는 기준이며 기관 기준이 있으면 그것을 따름
+const LOCAL_MAX = {
+  lalido: { plain: [4.5, 300], epi: [7, 500] },
+  lamepi: { plain: [5, 400], epi: [7, 550] },
+  labupi: { plain: [2.5, 175], epi: [3, 225] },
+  laropi: { plain: [3, 200] },
+};
+function setLaText(id, text, on, level) {
+  const el = document.getElementById(id + "_result");
+  const item = document.getElementById(id + "_result_item");
+  if (!el) return;
+  el.textContent = text;
+  item.classList.toggle("is-result", !!on);
+  item.classList.toggle("is-la-warn", level === "warn");
+  item.classList.toggle("is-la-danger", level === "danger");
+}
+function updateLocalAnesthetics(weight) {
+  let total = 0;
+  Object.keys(LOCAL_MAX).forEach((key) => {
+    const epiBox = document.getElementById(key + "_epi");
+    const epi = !!(epiBox && epiBox.checked && LOCAL_MAX[key].epi);
+    const [perKg, cap] = epi ? LOCAL_MAX[key].epi : LOCAL_MAX[key].plain;
+    const pctConc = parseFloat(document.getElementById(key + "_conc").value);
+    const mgPerMl = pctConc * 10;   // 1% = 10 mg/ml
+    const maxMg = Math.min(weight * perKg, cap);
+    const basis = document.getElementById(key + "_basis");
+    if (basis) basis.textContent = `→ 지금 ${perKg} mg/kg${weight * perKg > cap ? `, ${cap}mg 상한 적용` : ""}`;
+    setLaText(key + "_maxmg", maxMg.toFixed(0), true);
+    setLaText(key + "_maxml", mgPerMl > 0 ? (maxMg / mgPerMl).toFixed(1) : "-", mgPerMl > 0);
+    const used = parseFloat(document.getElementById(key + "_used").value);
+    const pct = used > 0 && mgPerMl > 0 ? (used * mgPerMl) / maxMg * 100 : 0;
+    total += pct;
+    setLaText(key + "_pct", used > 0 ? pct.toFixed(0) + "%" : "-", used > 0, pct >= 100 ? "danger" : pct >= 80 ? "warn" : "");
+  });
+  setLaText("la_total", total > 0 ? total.toFixed(0) + "%" : "-", total > 0, total >= 100 ? "danger" : total >= 80 ? "warn" : "");
+  // ASRA LAST 체크리스트: 70kg 초과 bolus 100ml · 주입 200–250ml/15–20분, 70kg 이하 1.5 ml/kg · 0.25 ml/kg/min
+  const heavy = weight > 70;
+  setLaText("la_lipid_bolus", heavy ? "100" : (1.5 * weight).toFixed(0), true);
+  setLaText("la_lipid_inf", heavy ? "≈12.5" : (0.25 * weight).toFixed(1), true);
+  setLaText("la_lipid_max", (12 * weight).toFixed(0), true);
 }
 
 // Remimazolam 전신마취 bolus: 나이별 ED95 범위(mg/kg) → ml 범위. 나이를 넣어야 계산

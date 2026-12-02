@@ -713,6 +713,169 @@
         </div>
   </div>
 </section>
+<section class="cx-group" id="adult-local" data-cat="local" data-label="국소마취제">
+  <h2 class="cx-group-title"><i class="fas fa-hand-holding-medical"></i> 국소마취제 <small>Local anesthetics · Max dose</small></h2>
+  <div class="cx-grid">
+        <div class="cx-card cx-la" data-la="lalido">
+          <div class="cx-card-head">
+            <div class="cx-icon"><i class="fas fa-syringe"></i></div>
+            <h3>Lidocaine</h3>
+          </div>
+          <div class="cx-card-body">
+            <div class="cx-input">
+              <label>Conc (%)</label>
+              <input type="number" id="lalido_conc" data-range="0.5,2" value="2" step="0.5" />
+            </div>
+            <label class="cx-check"><input type="checkbox" id="lalido_epi" /> Epinephrine 포함</label>
+            <div class="cx-input">
+              <label>사용량 (ml)</label>
+              <input type="number" id="lalido_used" value="" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+          <p class="cx-info">Plain 4.5 mg/kg (최대 300mg) · Epi 7 mg/kg (최대 500mg) · 1%=10 mg/ml <span class="cx-la-basis" id="lalido_basis"></span></p>
+          <div class="cx-results">
+            <div class="cx-res" id="lalido_maxmg_result_item">
+              <div class="cx-res-label"><i class="fas fa-exclamation-triangle"></i> 최대 용량 (mg)</div>
+              <div class="cx-res-value" id="lalido_maxmg_result">-</div>
+            </div>
+            <div class="cx-res" id="lalido_maxml_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> 최대 부피 (ml)</div>
+              <div class="cx-res-value" id="lalido_maxml_result">-</div>
+            </div>
+            <div class="cx-res" id="lalido_pct_result_item">
+              <div class="cx-res-label"><i class="fas fa-chart-pie"></i> 사용 / 최대 (%)</div>
+              <div class="cx-res-value" id="lalido_pct_result">-</div>
+            </div>
+          </div>
+        </div>
+        <div class="cx-card cx-la" data-la="lamepi">
+          <div class="cx-card-head">
+            <div class="cx-icon"><i class="fas fa-syringe"></i></div>
+            <h3>Mepivacaine</h3>
+          </div>
+          <div class="cx-card-body">
+            <div class="cx-input">
+              <label>Conc (%)</label>
+              <input type="number" id="lamepi_conc" data-range="1,2" value="1.5" step="0.5" />
+            </div>
+            <label class="cx-check"><input type="checkbox" id="lamepi_epi" /> Epinephrine 포함</label>
+            <div class="cx-input">
+              <label>사용량 (ml)</label>
+              <input type="number" id="lamepi_used" value="" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+          <p class="cx-info">Plain 5 mg/kg (최대 400mg) · Epi 7 mg/kg (최대 550mg) <span class="cx-la-basis" id="lamepi_basis"></span></p>
+          <div class="cx-results">
+            <div class="cx-res" id="lamepi_maxmg_result_item">
+              <div class="cx-res-label"><i class="fas fa-exclamation-triangle"></i> 최대 용량 (mg)</div>
+              <div class="cx-res-value" id="lamepi_maxmg_result">-</div>
+            </div>
+            <div class="cx-res" id="lamepi_maxml_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> 최대 부피 (ml)</div>
+              <div class="cx-res-value" id="lamepi_maxml_result">-</div>
+            </div>
+            <div class="cx-res" id="lamepi_pct_result_item">
+              <div class="cx-res-label"><i class="fas fa-chart-pie"></i> 사용 / 최대 (%)</div>
+              <div class="cx-res-value" id="lamepi_pct_result">-</div>
+            </div>
+          </div>
+        </div>
+        <div class="cx-card cx-la" data-la="labupi">
+          <div class="cx-card-head">
+            <div class="cx-icon"><i class="fas fa-syringe"></i></div>
+            <h3>Bupivacaine</h3>
+          </div>
+          <div class="cx-card-body">
+            <div class="cx-input">
+              <label>Conc (%)</label>
+              <input type="number" id="labupi_conc" data-range="0.125,0.5" value="0.5" step="0.125" />
+            </div>
+            <label class="cx-check"><input type="checkbox" id="labupi_epi" /> Epinephrine 포함</label>
+            <div class="cx-input">
+              <label>사용량 (ml)</label>
+              <input type="number" id="labupi_used" value="" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+          <p class="cx-info">Plain 2.5 mg/kg (최대 175mg) · Epi 3 mg/kg (최대 225mg) · 심독성 큼 <span class="cx-la-basis" id="labupi_basis"></span></p>
+          <div class="cx-results">
+            <div class="cx-res" id="labupi_maxmg_result_item">
+              <div class="cx-res-label"><i class="fas fa-exclamation-triangle"></i> 최대 용량 (mg)</div>
+              <div class="cx-res-value" id="labupi_maxmg_result">-</div>
+            </div>
+            <div class="cx-res" id="labupi_maxml_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> 최대 부피 (ml)</div>
+              <div class="cx-res-value" id="labupi_maxml_result">-</div>
+            </div>
+            <div class="cx-res" id="labupi_pct_result_item">
+              <div class="cx-res-label"><i class="fas fa-chart-pie"></i> 사용 / 최대 (%)</div>
+              <div class="cx-res-value" id="labupi_pct_result">-</div>
+            </div>
+          </div>
+        </div>
+        <div class="cx-card cx-la" data-la="laropi">
+          <div class="cx-card-head">
+            <div class="cx-icon"><i class="fas fa-syringe"></i></div>
+            <h3>Ropivacaine</h3>
+          </div>
+          <div class="cx-card-body">
+            <div class="cx-input">
+              <label>Conc (%)</label>
+              <input type="number" id="laropi_conc" data-range="0.2,1" value="0.75" step="0.125" />
+            </div>
+            <p class="cx-check cx-check-na">Epinephrine 을 섞어도 최대량 같음</p>
+            <div class="cx-input">
+              <label>사용량 (ml)</label>
+              <input type="number" id="laropi_used" value="" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+          <p class="cx-info">3 mg/kg (최대 200mg) <span class="cx-la-basis" id="laropi_basis"></span></p>
+          <div class="cx-results">
+            <div class="cx-res" id="laropi_maxmg_result_item">
+              <div class="cx-res-label"><i class="fas fa-exclamation-triangle"></i> 최대 용량 (mg)</div>
+              <div class="cx-res-value" id="laropi_maxmg_result">-</div>
+            </div>
+            <div class="cx-res" id="laropi_maxml_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> 최대 부피 (ml)</div>
+              <div class="cx-res-value" id="laropi_maxml_result">-</div>
+            </div>
+            <div class="cx-res" id="laropi_pct_result_item">
+              <div class="cx-res-label"><i class="fas fa-chart-pie"></i> 사용 / 최대 (%)</div>
+              <div class="cx-res-value" id="laropi_pct_result">-</div>
+            </div>
+          </div>
+        </div>
+        <div class="cx-card cx-la-sum">
+          <div class="cx-card-head">
+            <div class="cx-icon"><i class="fas fa-first-aid"></i></div>
+            <h3>합계 · LAST 대비</h3>
+          </div>
+          <p class="cx-info">여러 국소마취제를 함께 쓰면 독성은 더해짐 — 각 약의 <b>사용/최대 비율을 더해 100% 미만</b>으로</p>
+          <details class="cx-caution"><summary>LAST (국소마취제 전신독성) 대처</summary><p>
+            주입 중단 · 도움 요청 · 100% O<sub>2</sub>·기도 확보 · 경련은 benzodiazepine (propofol 은 혈역학 불안정 시 피함) ·
+            심정지 시 CPR + <b>Epinephrine ≤1 mcg/kg</b> 소량 · vasopressin · CCB · β-blocker · 다른 국소마취제는 피함 ·
+            20% Lipid 는 혈역학 안정 후 최소 15분 더 · 반응 없으면 bolus 1–2회 반복, 주입 속도 2배.
+          </p></details>
+          <div class="cx-results">
+            <div class="cx-res" id="la_total_result_item">
+              <div class="cx-res-label"><i class="fas fa-chart-pie"></i> 사용 비율 합계 (%)</div>
+              <div class="cx-res-value" id="la_total_result">-</div>
+            </div>
+            <div class="cx-res" id="la_lipid_bolus_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> 20% Lipid bolus (ml, 2–3분)</div>
+              <div class="cx-res-value" id="la_lipid_bolus_result">-</div>
+            </div>
+            <div class="cx-res" id="la_lipid_inf_result_item">
+              <div class="cx-res-label"><i class="fas fa-tachometer-alt"></i> 20% Lipid 주입 (ml/min)</div>
+              <div class="cx-res-value" id="la_lipid_inf_result">-</div>
+            </div>
+            <div class="cx-res" id="la_lipid_max_result_item">
+              <div class="cx-res-label"><i class="fas fa-ban"></i> Lipid 최대 (ml, 12 ml/kg)</div>
+              <div class="cx-res-value" id="la_lipid_max_result">-</div>
+            </div>
+          </div>
+        </div>
+  </div>
+</section>
 <section class="cx-group" id="adult-lytes" data-cat="lytes" data-label="전해질·지혈">
   <h2 class="cx-group-title"><i class="fas fa-flask"></i> 전해질·지혈 <small>Electrolytes · Hemostasis</small></h2>
   <div class="cx-grid">

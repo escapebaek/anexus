@@ -4,7 +4,7 @@ from django.urls import reverse
 
 
 # 성인·소아 공통 묶음 순서 (각 모드는 자기에게 있는 묶음만, 이 순서대로)
-CATEGORY_ORDER = ['pressor', 'vasodil', 'induction', 'analgesic', 'sedation', 'muscle', 'lytes', 'emergency']
+CATEGORY_ORDER = ['pressor', 'vasodil', 'induction', 'analgesic', 'sedation', 'muscle', 'local', 'lytes', 'emergency']
 
 
 class CalculatorPageTests(TestCase):
@@ -40,6 +40,12 @@ class CalculatorPageTests(TestCase):
         for cat in [c for c in CATEGORY_ORDER if c != 'sedation']:   # 성인에는 진정제 묶음이 없음
             self.assertContains(res, f'id="adult-{cat}" data-cat="{cat}"')
         self.assertContains(res, 'class="cx-card"', count=29)
+        # 국소마취제 최대 용량 (block): 4가지 + 합계·LAST 카드
+        for key in ('lalido', 'lamepi', 'labupi', 'laropi'):
+            self.assertContains(res, f'data-la="{key}"')
+            self.assertContains(res, f'id="{key}_used"')
+        self.assertContains(res, 'id="la_total_result"')
+        self.assertContains(res, 'id="la_lipid_bolus_result"')
         self.assertContains(res, 'id="calcChips"')
         self.assertContains(res, 'id="nep_dr" data-range="0.01,0.2"')
         self.assertContains(res, 'id="concNote" hidden')
