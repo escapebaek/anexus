@@ -1727,3 +1727,19 @@ class RoomReliefTests(TestCase):
         self.assertEqual(s['reliefs']['102']['pm'], {'name': '자체', 'role': 'self'})
         s = self.state(action='relief', room='102', slot='pm', name='')                       # 비우기
         self.assertEqual(s['reliefs'], {})
+
+
+class OpNameDisplayTests(TestCase):
+    """수술명: 자주 쓰는 긴 이름은 줄여서 보여주고(화면만), 마우스를 올리거나 메뉴를 열면 전체 이름."""
+
+    def test_dashboard_has_abbreviations_tooltip_and_full_name_field(self):
+        user = get_user_model().objects.create_user('doc', password='x')
+        user.is_specially_approved = True
+        user.save()
+        self.client.force_login(user)
+        res = self.client.get(reverse('schedule_dashboard'))
+        self.assertContains(res, 'function shortOpName')
+        self.assertContains(res, '"BCS"')
+        self.assertContains(res, '"ORIF"')
+        self.assertContains(res, 'opTip.className = "op-tip"')                       # 전체 이름 말풍선
+        self.assertContains(res, '<textarea id="opNameInput"')                       # 메뉴: 여러 줄로 전체 표시

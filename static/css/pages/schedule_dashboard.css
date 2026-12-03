@@ -558,7 +558,8 @@ tr.is-hold .op-bar .eta, tr.is-hold .op-bar .eta * { color: #822727 !important; 
 }
 .room-menu[hidden] { display: none; }
 .rm-title { font-size: 12px; font-weight: 800; color: #2b5876; padding: 4px 8px 0; }
-.rm-sub { font-size: 11px; color: #6b7a8c; padding: 1px 8px 6px; border-bottom: 1px solid #e3e8ef; margin-bottom: 2px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 수술명이 길어도 잘리지 않고 줄바꿈해서 전체가 보이게 */
+.rm-sub { font-size: 11.5px; color: #4a5a6e; padding: 1px 8px 6px; border-bottom: 1px solid #e3e8ef; margin-bottom: 2px; max-width: 260px; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
 .rm-group { font-size: 10.5px; font-weight: 700; color: #9aa8b8; padding: 5px 8px 1px; letter-spacing: 0.04em; }
 .rm-opt:disabled { cursor: default; }
 .rm-opt.is-on[data-status] { background: #eef2f8; color: #2b5876; font-weight: 700; }
@@ -607,6 +608,10 @@ tr.is-hold .op-bar .eta, tr.is-hold .op-bar .eta * { color: #822727 !important; 
 #opNameInput {
   flex: 1 1 100%;
   min-width: 0;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.35;
+  font-family: inherit;
   border: 1px solid #d3dbe6;
   border-radius: 6px;
   padding: 4px 6px;
@@ -1372,3 +1377,22 @@ body.drag-relief .side-anes.is-drop .staff-body::before { content: "여기에 �
 .relief-pop .rp-self:hover { background: #d1fae5; }
 .relief-pop .rp-self.is-on { background: #047857; color: #fff; border-style: solid; }
 .relief-pop .rp-self.is-on small { color: #d1fae5; }
+
+/* 수술 바 말풍선: 원래 수술명 전체 (줄인 이름 위에 마우스를 올리면) */
+.op-tip {
+  position: fixed;
+  z-index: 3000;
+  max-width: 360px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #1f2d3d;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(20, 30, 45, 0.28);
+  font-size: 12.5px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.op-tip[hidden] { display: none; }
+.op-tip b { display: block; font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
+.op-tip span { display: block; margin-top: 2px; font-size: 11.5px; opacity: 0.85; }
+.op-tip small { display: block; margin-top: 2px; font-size: 10.5px; opacity: 0.65; }
