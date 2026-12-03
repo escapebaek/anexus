@@ -137,7 +137,9 @@
   transition: background 0.15s;
 }
 .orb-btn:hover,
-.orb-btn.is-active { background: rgba(255, 255, 255, 0.28); }
+/* 켜진 버튼: 흰 바탕 (교대 · 순서 변경 · 남은 것/모두 펼치기 · 전체화면 공통) */
+.orb-btn.is-active { background: #fff; color: var(--orb-primary); font-weight: 700; border-color: #fff; }
+.orb-btn.is-active .orb-btn-count { background: var(--orb-primary); color: #fff; }
 
 /* ---------- 마취 방법 배지 ----------
    수술 막대 위에서는 색 없이 글자만 (막대의 진행·예정·완료 색이 먼저 보이게).
@@ -300,6 +302,8 @@ tr.is-hold .op-bar .at { color: #9b2c2c; box-shadow: inset 0 0 0 1px #f5c2c2; }
   text-overflow: ellipsis;
 }
 .orb-table tbody:last-child tr:last-child > * { border-bottom: none; }
+/* 방과 방 사이: 굵은 선으로 구분 (방 안의 수술 사이는 가는 선 그대로) */
+.orb-table tbody.room:not(:last-child) > tr:last-child > * { border-bottom: 2px solid #b4c0d0; }
 
 /* 방 번호 셀: 방 상태 색 */
 .c-room {
@@ -1243,8 +1247,7 @@ tr.drop-after > * { box-shadow: inset 0 -3px 0 var(--orb-primary) !important; }
 /* ---------- 커피 · 식사 교대: '교대' 버튼을 켜면 방마다 맨 위에 한 줄 ---------- */
 .orb-btn-pair { display: flex; gap: 6px; }
 .orb-btn-pair #reliefBtn { flex: 1; justify-content: center; }
-#reliefBtn.is-active { background: #fff; color: var(--orb-primary); font-weight: 700; }
-#reliefBtn.is-active .orb-btn-count { background: var(--orb-primary); color: #fff; }
+
 tr.relief-row > td { padding: 3px 6px !important; background: #f7f9fc !important; border-bottom: 1px dashed var(--orb-border-soft); }
 .rl-slots { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .rl-room { flex: none; align-self: center; min-width: 30px; padding: 0 5px; border-radius: 5px; background: var(--c-keeper-bg); color: var(--orb-primary); font-size: 11px; font-weight: 800; text-align: center; line-height: 18px; }
