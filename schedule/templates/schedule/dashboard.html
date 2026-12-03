@@ -1380,8 +1380,10 @@
     else if (orb.requestFullscreen) orb.requestFullscreen();
   });
   document.addEventListener("fullscreenchange", () => {
-    document.getElementById("fullscreenBtn").innerHTML =
-      document.fullscreenElement ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+    const fsBtn = document.getElementById("fullscreenBtn");
+    fsBtn.innerHTML = document.fullscreenElement ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+    fsBtn.classList.toggle("is-active", !!document.fullscreenElement);   // 켜진 동안 흰 바탕 (교대 버튼과 같게)
+    fsBtn.title = document.fullscreenElement ? "전체화면 끝내기" : "전체화면";
     // 전체화면일 때도 메뉴·메모창이 보이도록 전체화면 요소 안으로 옮김
     const host = document.fullscreenElement || document.body;
     host.appendChild(menu);
