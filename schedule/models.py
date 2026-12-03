@@ -174,3 +174,14 @@ class RosterSeed(models.Model):
 
     class Meta:
         unique_together = [("user", "date", "role")]
+
+
+class OpAbbreviationSet(models.Model):
+    """현황판에 수술명을 줄여 보일 때 쓰는 사용자별 줄임말 목록 [{phrase, abbr}].
+    없으면 schedule/op_abbreviations.py 의 기본 목록을 씀 (한 번이라도 고치면 그때부터 이 목록)."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='op_abbreviations')
+    items = models.JSONField(default=list)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user} 줄임말 {len(self.items)}개"

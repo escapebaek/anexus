@@ -191,7 +191,7 @@
   <button type="button" class="rm-opt" data-status="ongoing"><i class="fas fa-play-circle"></i> 수술 진행중</button>
   <button type="button" class="rm-opt" data-status="finished"><i class="fas fa-check-circle"></i> 수술 완료</button>
   <button type="button" class="rm-opt" data-status="pending"><i class="far fa-clock"></i> 예정</button>
-  <div class="rm-group">수술 정보</div>
+  <div class="rm-group rm-group-row">수술 정보 <button type="button" class="rm-link" id="abbrOpen" title="현황판에서 수술명을 줄여 보일 표현 추가·삭제"><i class="fas fa-compress-alt"></i> 줄임말 관리</button></div>
   <form class="rm-info" id="infoForm" autocomplete="off">
     <label class="rm-time"><span>예정</span><input type="text" id="slotInput" maxlength="10" placeholder="09:30" title="예정 시각 (예: 09:30, 8A)" /></label>
     <textarea id="opNameInput" maxlength="200" rows="1" placeholder="수술명" title="수술명 (Enter: 저장)"></textarea>
@@ -224,6 +224,34 @@
 </div>
 
 <!-- 삭제된 수술 (휴지통) -->
+<!-- 수술명 줄임말 관리: 현황판에서만 줄여 보이고 저장된 수술명은 그대로 -->
+<div id="abbrModal" class="memo-modal" role="dialog" aria-labelledby="abbrTitle">
+  <div class="memo-modal-content abbr-content">
+    <div class="memo-modal-header">
+      <div class="memo-header-content">
+        <h3 id="abbrTitle">수술명 줄임말</h3>
+        <span class="memo-subtitle">수술명 안에 왼쪽 표현이 있으면 현황판에서 오른쪽으로 줄여 보여요 (대소문자·띄어쓰기·하이픈 무시). 저장된 수술명은 그대로예요.</span>
+      </div>
+      <button type="button" class="close-modal" data-abbr-close><i class="fas fa-times"></i></button>
+    </div>
+    <div class="memo-modal-body">
+      <form class="abbr-add" id="abbrAddForm" autocomplete="off">
+        <input type="text" id="abbrPhrase" maxlength="100" placeholder="원래 표현 (예: Breast conserving surgery)" required />
+        <i class="fas fa-arrow-right"></i>
+        <input type="text" id="abbrShort" maxlength="30" placeholder="줄임말 (예: BCS)" required />
+        <!-- type=button: 사이트 공통 스크립트가 submit 버튼을 'Loading...' 으로 바꾸지 않게 (Enter 로도 추가) -->
+        <button type="button" class="rm-mini" id="abbrAddBtn"><i class="fas fa-plus"></i> 추가</button>
+      </form>
+      <input type="search" class="abbr-filter" id="abbrFilter" placeholder="목록에서 찾기" />
+      <ul class="abbr-list" id="abbrList"></ul>
+      <div class="abbr-foot">
+        <span id="abbrCount"></span>
+        <button type="button" class="rm-link" id="abbrReset"><i class="fas fa-undo"></i> 기본 목록으로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="trashModal" class="memo-modal" role="dialog" aria-labelledby="trashTitle">
   <div class="memo-modal-content trash-content">
     <div class="memo-modal-header">
@@ -294,6 +322,7 @@
 
 {{ board|json_script:"board-data" }}
 {{ staff|json_script:"staff-data" }}
+{{ abbreviations|json_script:"abbr-data" }}
 
 <script>
   // ===================== 수술 현황판 =====================
@@ -376,60 +405,22 @@
   const PILL_HOLD = '<span class="flag-pill fp-hold" title="Hold"><i class="fas fa-pause"></i>HOLD</span>';
   // 방 칸 배지는 Hold 만. 당직은 배지를 붙이면 방 칸이 한 줄 늘어나 화면이 흔들리므로 행 색·띠로만 표시
   // ===================== 수술명 줄임말 (화면 표시만, 저장된 이름은 그대로) =====================
-  // 이름 안에 아래 표현이 있으면 줄여서 보여줌 (대소문자 무시, 나머지 글자 — (Rt) 등 — 는 그대로).
-  // 긴 표현을 먼저. 마우스를 올리면 말풍선에 원래 이름 전체가 나옴.
-  const OP_ABBR = [
-    [/total knee (?:replacement )?arthroplasty|total knee replacement/gi, "TKRA"],
-    [/total hip (?:replacement )?arthroplasty|total hip replacement/gi, "THRA"],
-    [/reverse total shoulder arthroplasty/gi, "RTSA"],
-    [/open reduction (?:and |& )?internal fixation/gi, "ORIF"],
-    [/closed reduction (?:and |& )?internal fixation/gi, "CRIF"],
-    [/closed reduction (?:and |& )?percutaneous pinning/gi, "CRPP"],
-    [/anterior cruciate ligament reconstruction/gi, "ACLR"],
-    [/rotator cuff repair/gi, "RCR"],
-    [/posterior lumbar interbody fusion/gi, "PLIF"],
-    [/transforaminal lumbar interbody fusion/gi, "TLIF"],
-    [/anterior cervical discectomy (?:and |& )?fusion/gi, "ACDF"],
-    [/breast[- ]conserving surgery/gi, "BCS"],
-    [/modified radical mastectomy/gi, "MRM"],
-    [/sentinel lymph node biopsy/gi, "SLNB"],
-    [/laparoscopic cholecystectomy/gi, "Lap chole"],
-    [/laparoscopic appendectomy/gi, "Lap appe"],
-    [/pylorus[- ]preserving pancreaticoduodenectomy/gi, "PPPD"],
-    [/low anterior resection/gi, "LAR"],
-    [/abdominoperineal resection/gi, "APR"],
-    [/endoscopic submucosal dissection/gi, "ESD"],
-    [/endoscopic retrograde cholangiopancreatography/gi, "ERCP"],
-    [/percutaneous endoscopic gastrostomy/gi, "PEG"],
-    [/video[- ]assisted thoracoscopic surgery/gi, "VATS"],
-    [/coronary artery bypass graft(?:ing)?/gi, "CABG"],
-    [/off[- ]pump coronary artery bypass/gi, "OPCAB"],
-    [/mitral valve replacement/gi, "MVR"],
-    [/aortic valve replacement/gi, "AVR"],
-    [/transcatheter aortic valve (?:implantation|replacement)/gi, "TAVI"],
-    [/endovascular aneurysm repair/gi, "EVAR"],
-    [/arteriovenous fistula/gi, "AVF"],
-    [/ventriculoperitoneal shunt/gi, "VP shunt"],
-    [/transurethral resection of (?:the )?bladder tumou?r/gi, "TURBT"],
-    [/transurethral resection of (?:the )?prostate/gi, "TURP"],
-    [/percutaneous nephrolithotomy/gi, "PCNL"],
-    [/retrograde intrarenal surgery/gi, "RIRS"],
-    [/robot(?:ic)?[- ]assisted laparoscopic radical prostatectomy/gi, "RALP"],
-    [/total laparoscopic hysterectomy/gi, "TLH"],
-    [/laparoscop(?:ic|y)[- ]assisted vaginal hysterectomy/gi, "LAVH"],
-    [/total abdominal hysterectomy/gi, "TAH"],
-    [/bilateral salpingo[- ]oophorectomy/gi, "BSO"],
-    [/cesarean section|caesarean section/gi, "C/S"],
-    [/dilatation (?:and |& )?curettage/gi, "D&C"],
-    [/functional endoscopic sinus surgery/gi, "FESS"],
-    [/endoscopic sinus surgery/gi, "ESS"],
-    [/tonsillectomy (?:and |& )?adenoidectomy/gi, "T&A"],
-    [/laparoscopic/gi, "Lap"],
-    [/robot(?:ic)?[- ]assisted/gi, "Robotic"],
-  ];
+  // 사용자별 목록(줄임말 관리 창에서 추가·삭제, 기본 목록은 schedule/op_abbreviations.py).
+  // 수술명 안에 표현이 있으면 줄여서 보여줌 — 대소문자·띄어쓰기·하이픈 무시, 단어 중간은 안 바꿈, 긴 표현부터.
+  // 나머지 글자((Rt) 등)는 그대로. 마우스를 올리면 말풍선에 원래 이름 전체가 나옴.
+  let ABBR = JSON.parse(document.getElementById("abbr-data").textContent);
+  let abbrRules = [];
+  const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function buildAbbrRules() {
+    abbrRules = ABBR.filter(i => i && i.phrase && i.abbr).map(i => ({
+      re: new RegExp("(?<![A-Za-z0-9])" + i.phrase.trim().split(/[\s-]+/).map(escRe).join("[\\s-]+") + "(?![A-Za-z0-9])", "gi"),
+      abbr: i.abbr, len: i.phrase.length,
+    })).sort((a, b) => b.len - a.len);
+  }
+  buildAbbrRules();
   function shortOpName(name) {
     let out = String(name || "");
-    OP_ABBR.forEach(([re, abbr]) => { out = out.replace(re, abbr); });
+    abbrRules.forEach(({ re, abbr }) => { out = out.replace(re, abbr); });
     return out.replace(/\s{2,}/g, " ").trim();
   }
 
@@ -1016,10 +1007,60 @@
     }
   });
   document.addEventListener("click", (e) => {
-    if (!menu.hidden && !menu.contains(e.target) && !e.target.closest("[data-case-menu]")) closeRoomMenu();
+    if (!menu.hidden && !menu.contains(e.target) && !e.target.closest("[data-case-menu], .op-bar[data-tip]")) closeRoomMenu();
   });
   // ----- 삭제된 수술 (휴지통): 복원 / 영구 삭제 -----
   const TRASH_URL = "{% url 'schedule_trash' %}";
+  // ----- 수술명 줄임말 관리 -----
+  const ABBR_URL = "{% url 'schedule_abbreviations' %}";
+  const abbrModal = document.getElementById("abbrModal");
+  function renderAbbrList() {
+    const q = document.getElementById("abbrFilter").value.trim().toLowerCase();
+    const shown = ABBR.filter(i => !q || i.phrase.toLowerCase().includes(q) || i.abbr.toLowerCase().includes(q));
+    document.getElementById("abbrList").innerHTML = shown.map(i =>
+      `<li><span class="abbr-phrase">${esc(i.phrase)}</span><i class="fas fa-arrow-right"></i><b class="abbr-short">${esc(i.abbr)}</b>` +
+      `<button type="button" class="abbr-del" data-abbr-del="${esc(i.phrase)}" title="삭제"><i class="fas fa-times"></i></button></li>`).join("")
+      || '<li class="abbr-empty">해당하는 줄임말이 없어요</li>';
+    document.getElementById("abbrCount").textContent = `${ABBR.length}개`;
+  }
+  async function abbrAction(body) {
+    try {
+      const res = await postJSON(ABBR_URL, body);
+      ABBR = res.items;
+      buildAbbrRules();
+      renderAbbrList();
+      renderBoard();
+      renderSide();
+      return true;
+    } catch (err) { alert("줄임말을 바꾸지 못했습니다: " + err.message); return false; }
+  }
+  document.getElementById("abbrOpen").addEventListener("click", () => {
+    closeRoomMenu();
+    document.getElementById("abbrFilter").value = "";
+    renderAbbrList();
+    abbrModal.classList.add("active");
+    document.getElementById("abbrPhrase").focus();
+  });
+  abbrModal.addEventListener("click", (e) => {
+    if (e.target === abbrModal || e.target.closest("[data-abbr-close]")) return abbrModal.classList.remove("active");
+    const del = e.target.closest("[data-abbr-del]");
+    if (del) abbrAction({ action: "remove", phrase: del.dataset.abbrDel });
+  });
+  document.getElementById("abbrFilter").addEventListener("input", renderAbbrList);
+  document.getElementById("abbrAddBtn").addEventListener("click", () => document.getElementById("abbrAddForm").requestSubmit());
+  document.getElementById("abbrAddForm").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing && e.target.matches("input")) { e.preventDefault(); e.currentTarget.requestSubmit(); }
+  });
+  document.getElementById("abbrAddForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!e.currentTarget.reportValidity()) return;
+    const phrase = document.getElementById("abbrPhrase"), short = document.getElementById("abbrShort");
+    abbrAction({ action: "add", phrase: phrase.value, abbr: short.value }).then((ok) => { if (ok) { phrase.value = ""; short.value = ""; phrase.focus(); } });
+  });
+  document.getElementById("abbrReset").addEventListener("click", () => {
+    if (confirm("추가·삭제한 것을 모두 지우고 기본 줄임말 목록으로 되돌릴까요?")) abbrAction({ action: "reset" });
+  });
+
   const trashModal = document.getElementById("trashModal");
   function setTrashCount(n) { document.getElementById("trashCount").textContent = n || ""; }
   function renderTrash(items) {
@@ -1433,6 +1474,12 @@
     if (memo) return openMemoModal(memo.dataset.memo);
     const anes = e.target.closest("[data-anes]");
     if (anes) return editAnesthesiologist(anes);
+    // 수술명 바: 어느 줄이든 누르면 그 수술의 메뉴 (방 맨 윗줄도 같게)
+    const opBar = e.target.closest(".op-bar[data-tip]");
+    if (opBar) {
+      if (menuCaseId === opBar.dataset.tip) return closeRoomMenu();
+      return openCaseMenu(opBar.dataset.tip, opBar);
+    }
     const menuEl = e.target.closest("[data-case-menu]");
     if (menuEl) {
       if (menuCaseId === menuEl.dataset.caseMenu) return closeRoomMenu();
@@ -1501,6 +1548,7 @@
     host.appendChild(document.getElementById("memoModal"));
     host.appendChild(addModal);
     host.appendChild(trashModal);
+    host.appendChild(abbrModal);
     closeRoomMenu();
     renderBoard();
   });

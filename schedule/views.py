@@ -9,7 +9,8 @@ import os
 import re
 import subprocess
 from io import BytesIO
-from .models import SurgerySchedule, PatientMemo, ScheduleUploadJob, BoardNotice, DutyStaff, RoomKeeper, RoomRelief, SavedStaff, RosterSeed
+from .models import SurgerySchedule, PatientMemo, ScheduleUploadJob, BoardNotice, DutyStaff, RoomKeeper, RoomRelief, SavedStaff, RosterSeed, OpAbbreviationSet
+from . import op_abbreviations
 from . import table_parser
 from .ai_client import extract_schedules, find_duration_column
 from django.contrib import messages
@@ -349,6 +350,7 @@ def schedule_dashboard(request):
     return render(request, "schedule/dashboard.html", {
         "board": board,
         "staff": staff_state(request.user, board_date(board)),
+        "abbreviations": op_abbreviations.items_for(request.user),
         "form": form,
         "error_message": error_message,
         "build_version": BUILD_VERSION,
@@ -1142,6 +1144,40 @@ def _add_staff(user, day, names, role="keeper"):
             DutyStaff.objects.create(user=user, date=day, role=role, name=name, order=order)
             existing.add(name)
             order += 1
+
+
+@login_required
+@user_is_specially_approved
+@require_POST
+def abbreviation_api(request):
+    """수술명 줄임말 목록 고치기. action: add(phrase, abbr) — 같은 표현이면 줄임말만 바꿈 ·
+    remove(phrase) · reset(기본 목록으로). 응답: 고친 뒤의 전체 목록."""
+    try:
+        data = json.loads(request.body or b"{}")
+    except (json.JSONDecodeError, ValueError):
+        return JsonResponse({"status": "error", "message": "요청을 이해하지 못했습니다."}, status=400)
+    action = data.get("action")
+    clean = lambda v, n: re.sub(r"\s+", " ", str(v or "")).strip()[:n]
+    if action == "reset":
+        OpAbbreviationSet.objects.filter(user=request.user).delete()
+        return JsonResponse({"status": "success", "items": op_abbreviations.default_items()})
+    items = op_abbreviations.items_for(request.user)
+    phrase = clean(data.get("phrase"), op_abbreviations.PHRASE_MAX)
+    key = op_abbreviations.normalize(phrase)
+    if action == "add":
+        abbr = clean(data.get("abbr"), op_abbreviations.ABBR_MAX)
+        if len(key) < 2 or not abbr:
+            return JsonResponse({"status": "error", "message": "원래 표현과 줄임말을 모두 입력하세요."}, status=400)
+        items = [i for i in items if op_abbreviations.normalize(i.get("phrase")) != key]
+        if len(items) >= op_abbreviations.MAX_ITEMS:
+            return JsonResponse({"status": "error", "message": f"줄임말은 {op_abbreviations.MAX_ITEMS}개까지 등록할 수 있어요."}, status=400)
+        items.insert(0, {"phrase": phrase, "abbr": abbr})
+    elif action == "remove" and key:
+        items = [i for i in items if op_abbreviations.normalize(i.get("phrase")) != key]
+    else:
+        return JsonResponse({"status": "error", "message": "요청을 이해하지 못했습니다."}, status=400)
+    OpAbbreviationSet.objects.update_or_create(user=request.user, defaults={"items": items})
+    return JsonResponse({"status": "success", "items": items})
 
 
 @login_required

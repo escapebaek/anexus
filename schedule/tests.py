@@ -1739,7 +1739,52 @@ class OpNameDisplayTests(TestCase):
         self.client.force_login(user)
         res = self.client.get(reverse('schedule_dashboard'))
         self.assertContains(res, 'function shortOpName')
-        self.assertContains(res, '"BCS"')
-        self.assertContains(res, '"ORIF"')
+        self.assertContains(res, 'id="abbr-data"')                                  # 사용자별 줄임말 목록
+        self.assertContains(res, '"abbr": "BCS"')
+        self.assertContains(res, 'id="abbrModal"')
         self.assertContains(res, 'opTip.className = "op-tip"')                       # 전체 이름 말풍선
         self.assertContains(res, '<textarea id="opNameInput"')                       # 메뉴: 여러 줄로 전체 표시
+
+
+class OpAbbreviationApiTests(TestCase):
+    """줄임말 목록: 사용자마다 추가·삭제·기본으로 되돌리기. 고친 적이 없으면 기본 목록."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user('doc', password='x')
+        self.user.is_specially_approved = True
+        self.user.save()
+        self.client.force_login(self.user)
+
+    def act(self, **body):
+        return self.client.post(reverse('schedule_abbreviations'), json.dumps(body), content_type='application/json')
+
+    def items(self):
+        return self.client.get(reverse('schedule_dashboard')).context['abbreviations']
+
+    def test_add_remove_reset(self):
+        from .op_abbreviations import default_items
+        self.assertEqual(self.items(), default_items())
+        res = self.act(action='add', phrase='  Thyroid   lobectomy ', abbr='Lobectomy')
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(res.json()['items'][0], {'phrase': 'Thyroid lobectomy', 'abbr': 'Lobectomy'})
+        # 같은 표현(대소문자·하이픈 무시)은 줄임말만 바뀜
+        items = self.act(action='add', phrase='thyroid-LOBECTOMY', abbr='Lt lob').json()['items']
+        self.assertEqual([i['abbr'] for i in items if i['phrase'].lower().replace('-', ' ') == 'thyroid lobectomy'], ['Lt lob'])
+        # 기본 목록에 있던 것도 지울 수 있음
+        items = self.act(action='remove', phrase='breast conserving surgery').json()['items']
+        self.assertNotIn('Breast conserving surgery', [i['phrase'] for i in items])
+        self.assertEqual(self.items(), items)
+        # 기본 목록으로
+        self.assertEqual(self.act(action='reset').json()['items'], default_items())
+        self.assertEqual(self.items(), default_items())
+
+    def test_validation_and_per_user(self):
+        self.assertEqual(self.act(action='add', phrase='x', abbr='y').status_code, 400)
+        self.assertEqual(self.act(action='add', phrase='Something long', abbr='').status_code, 400)
+        self.assertEqual(self.act(action='nope').status_code, 400)
+        self.act(action='add', phrase='Mine only phrase', abbr='MOP')
+        other = get_user_model().objects.create_user('o', password='x')
+        other.is_specially_approved = True
+        other.save()
+        self.client.force_login(other)
+        self.assertNotIn('MOP', [i['abbr'] for i in self.items()])

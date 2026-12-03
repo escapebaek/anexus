@@ -1396,3 +1396,34 @@ body.drag-relief .side-anes.is-drop .staff-body::before { content: "여기에 �
 .op-tip b { display: block; font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
 .op-tip span { display: block; margin-top: 2px; font-size: 11.5px; opacity: 0.85; }
 .op-tip small { display: block; margin-top: 2px; font-size: 10.5px; opacity: 0.65; }
+
+/* ----- 수술명 줄임말 관리 ----- */
+.rm-group-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rm-link { border: 0; background: none; padding: 0; color: var(--orb-primary); font-size: 11px; font-weight: 700; cursor: pointer; }
+.rm-link:hover { text-decoration: underline; }
+.rm-link i { font-size: 10px; }
+.abbr-content { max-width: 560px; }
+.abbr-add { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.abbr-add input { min-width: 0; padding: 6px 8px; border: 1px solid var(--orb-border); border-radius: 7px; font-size: 13px; outline: none; }
+.abbr-add input:focus { border-color: var(--orb-primary); box-shadow: 0 0 0 3px rgba(43, 88, 118, 0.12); }
+#abbrPhrase { flex: 1 1 auto; }
+#abbrShort { flex: 0 0 120px; }
+.abbr-add > i { color: var(--orb-muted); font-size: 11px; }
+.abbr-filter { width: 100%; margin-bottom: 6px; padding: 5px 8px; border: 1px solid var(--orb-border-soft); border-radius: 7px; font-size: 12.5px; outline: none; }
+.abbr-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; border: 1px solid var(--orb-border-soft); border-radius: 8px; }
+.abbr-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid #eef1f5; font-size: 13px; }
+.abbr-list li:last-child { border-bottom: none; }
+.abbr-list li > i { color: #b0bac7; font-size: 10px; flex: none; }
+.abbr-phrase { flex: 1 1 auto; min-width: 0; color: #3b4a5c; }
+.abbr-short { flex: none; padding: 1px 8px; border-radius: 99px; background: #e8eff6; color: var(--orb-primary); font-size: 12px; }
+.abbr-del { flex: none; border: 0; background: none; color: #a0abb8; cursor: pointer; padding: 2px 4px; border-radius: 5px; }
+.abbr-del:hover { color: #c53030; background: #fdecec; }
+.abbr-empty { color: var(--orb-muted); justify-content: center; }
+.abbr-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--orb-muted); }
+/* 수술명 바: 눌러서 수술 메뉴 */
+.op-bar[data-tip] { cursor: pointer; }
+@media (max-width: 560px) {
+  .abbr-add { flex-wrap: wrap; }
+  #abbrPhrase { flex-basis: 100%; }
+  #abbrShort { flex: 1 1 auto; }
+}
