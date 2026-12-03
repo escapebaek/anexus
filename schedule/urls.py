@@ -14,4 +14,5 @@ urlpatterns = [
     path('api/notice/', views.save_notice, name='schedule_notice'),
     path('ai-check/', views.ai_check, name='schedule_ai_check'),
     path('api/staff/', views.staff_api, name='schedule_staff'),
+    path('api/abbreviations/', views.abbreviation_api, name='schedule_abbreviations'),   # 수술명 줄임말
 ]

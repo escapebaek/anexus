@@ -74,10 +74,6 @@
 
     <!-- ===== 사이드바 ===== -->
     <aside class="orb-side">
-      <section class="side-card side-hold" id="holdCard">
-        <h4 class="side-head side-toggle" data-collapse="holdCard" role="button" tabindex="0" aria-expanded="true" title="접기/펼치기"><i class="fas fa-pause-circle"></i> Hold 수술 <span class="side-count" id="holdCount"></span><i class="fas fa-chevron-up side-caret"></i></h4>
-        <ul class="side-list" id="holdList"></ul>
-      </section>
 
       <section class="side-card side-notice" id="noticeCard">
         <h4 class="side-head side-toggle" data-collapse="noticeCard" role="button" tabindex="0" aria-expanded="true" title="접기/펼치기"><i class="fas fa-bullhorn"></i> 공지 · 메모 <span class="notice-status" id="noticeStatus"></span><i class="fas fa-chevron-up side-caret"></i></h4>
@@ -121,6 +117,11 @@
           <button type="button" class="staff-recent staff-save-all" id="anesSaveAll" hidden><i class="fas fa-thumbtack"></i> 오늘 명단 모두 고정</button>
           <details class="staff-help"><summary>사용법</summary><p class="staff-hint">이름을 수술의 <b>마취의 칸으로 끌어다 놓으면</b> 배정돼요. 칸의 이름을 다른 수술로 끌면 옮겨지고, 이 칸으로 끌어오면 지워져요. 마취의 칸을 눌러 직접 입력해도 돼요. 이름을 <b>누르면</b> 😭 오늘 당직 · 💤 어제 당직 · 퇴근 · 📌 고정을 표시해요. <b>고정</b>한 사람은 다음 날에도 자동으로 들어오고, ×는 오늘만 빼요.</p></details>
         </div>
+      </section>
+
+      <section class="side-card side-hold" id="holdCard">
+        <h4 class="side-head side-toggle" data-collapse="holdCard" role="button" tabindex="0" aria-expanded="true" title="접기/펼치기"><i class="fas fa-pause-circle"></i> Hold 수술 <span class="side-count" id="holdCount"></span><i class="fas fa-chevron-up side-caret"></i></h4>
+        <ul class="side-list" id="holdList"></ul>
       </section>
 
       <section class="side-card" id="uploadCard">
@@ -190,10 +191,10 @@
   <button type="button" class="rm-opt" data-status="ongoing"><i class="fas fa-play-circle"></i> 수술 진행중</button>
   <button type="button" class="rm-opt" data-status="finished"><i class="fas fa-check-circle"></i> 수술 완료</button>
   <button type="button" class="rm-opt" data-status="pending"><i class="far fa-clock"></i> 예정</button>
-  <div class="rm-group">수술 정보</div>
+  <div class="rm-group rm-group-row">수술 정보 <button type="button" class="rm-link" id="abbrOpen" title="현황판에서 수술명을 줄여 보일 표현 추가·삭제"><i class="fas fa-compress-alt"></i> 줄임말 관리</button></div>
   <form class="rm-info" id="infoForm" autocomplete="off">
     <label class="rm-time"><span>예정</span><input type="text" id="slotInput" maxlength="10" placeholder="09:30" title="예정 시각 (예: 09:30, 8A)" /></label>
-    <input type="text" id="opNameInput" maxlength="200" placeholder="수술명" title="수술명" />
+    <textarea id="opNameInput" maxlength="200" rows="1" placeholder="수술명" title="수술명 (Enter: 저장)"></textarea>
     <button type="submit" class="rm-mini" title="예정 시각·수술명 저장"><i class="fas fa-check"></i> 저장</button>
   </form>
   <div class="rm-group">시간</div>
@@ -223,6 +224,34 @@
 </div>
 
 <!-- 삭제된 수술 (휴지통) -->
+<!-- 수술명 줄임말 관리: 현황판에서만 줄여 보이고 저장된 수술명은 그대로 -->
+<div id="abbrModal" class="memo-modal" role="dialog" aria-labelledby="abbrTitle">
+  <div class="memo-modal-content abbr-content">
+    <div class="memo-modal-header">
+      <div class="memo-header-content">
+        <h3 id="abbrTitle">수술명 줄임말</h3>
+        <span class="memo-subtitle">수술명 안에 왼쪽 표현이 있으면 현황판에서 오른쪽으로 줄여 보여요 (대소문자·띄어쓰기·하이픈 무시). 저장된 수술명은 그대로예요.</span>
+      </div>
+      <button type="button" class="close-modal" data-abbr-close><i class="fas fa-times"></i></button>
+    </div>
+    <div class="memo-modal-body">
+      <form class="abbr-add" id="abbrAddForm" autocomplete="off">
+        <input type="text" id="abbrPhrase" maxlength="100" placeholder="원래 표현 (예: Breast conserving surgery)" required />
+        <i class="fas fa-arrow-right"></i>
+        <input type="text" id="abbrShort" maxlength="30" placeholder="줄임말 (예: BCS)" required />
+        <!-- type=button: 사이트 공통 스크립트가 submit 버튼을 'Loading...' 으로 바꾸지 않게 (Enter 로도 추가) -->
+        <button type="button" class="rm-mini" id="abbrAddBtn"><i class="fas fa-plus"></i> 추가</button>
+      </form>
+      <input type="search" class="abbr-filter" id="abbrFilter" placeholder="목록에서 찾기" />
+      <ul class="abbr-list" id="abbrList"></ul>
+      <div class="abbr-foot">
+        <span id="abbrCount"></span>
+        <button type="button" class="rm-link" id="abbrReset"><i class="fas fa-undo"></i> 기본 목록으로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="trashModal" class="memo-modal" role="dialog" aria-labelledby="trashTitle">
   <div class="memo-modal-content trash-content">
     <div class="memo-modal-header">
@@ -293,6 +322,7 @@
 
 {{ board|json_script:"board-data" }}
 {{ staff|json_script:"staff-data" }}
+{{ abbreviations|json_script:"abbr-data" }}
 
 <script>
   // ===================== 수술 현황판 =====================
@@ -359,9 +389,9 @@
     const patient = [c.patient_name, c.patient_info].filter(Boolean).join(" ");
     return `
       <td class="c-time">${reorderMode ? `<span class="rh" data-reorder="${c.id}" title="끌어서 순서·방 바꾸기"><i class="fas fa-grip-vertical"></i></span>` : ""}<span>${esc(c.time_slot) || "-"}</span>${extraTime || ""}</td>
-      <td class="c-op"><div class="op-bar op-${c.group}"${c.group === "ongoing" ? ` data-eta="${c.id}"` : ""} title="${esc(c.surgery_name)}${sub ? "\n" + esc(sub) : ""}\n상태: ${esc(c.status)}">
+      <td class="c-op"><div class="op-bar op-${c.group}"${c.group === "ongoing" ? ` data-eta="${c.id}"` : ""} data-tip="${c.id}">
         ${c.group === "finished" ? '<i class="fas fa-check"></i>' : ""}
-        ${compact ? "" : anesBadge(c.anesthesia_type)}<div class="op-text"><span class="op-name">${c.hold ? '<span class="op-tag tag-hold">HOLD</span>' : ""}${c.on_call ? '<span class="op-tag tag-oncall">당직</span>' : ""}${esc(c.surgery_name) || "-"}</span>${small}</div>${c.group === "ongoing" && !etaLine ? '<span class="eta"></span>' : ""}</div></td>
+        ${compact ? "" : anesBadge(c.anesthesia_type)}<div class="op-text"><span class="op-name">${c.hold ? '<span class="op-tag tag-hold">HOLD</span>' : ""}${c.on_call ? '<span class="op-tag tag-oncall">당직</span>' : ""}${esc(shortOpName(c.surgery_name)) || "-"}</span>${small}</div>${c.group === "ongoing" && !etaLine ? '<span class="eta"></span>' : ""}</div></td>
       <td class="c-anes" data-anes="${c.id}" title="${c._anesInherited ? "앞 수술 마취의를 이어받음 · 클릭하거나 끌어다 놓아 바꾸기" : "클릭해서 입력 · 마취의 명단에서 끌어다 놓기"}">${c.anesthesiologist
         ? `<span class="anes-name${offClass("anes", c.anesthesiologist)}" data-anes-name="${esc(c.anesthesiologist)}" data-from-case="${c.id}">${dutyEmoji("anes", c.anesthesiologist)}${esc(c.anesthesiologist)}</span>`
         : c._anesInherited ? `<span class="anes-inherited${offClass("anes", c._anes)}">${dutyEmoji("anes", c._anes)}${esc(c._anes)}</span>`
@@ -374,6 +404,54 @@
   // 당직·Hold: 방 칸에 글자 배지 (아이콘만으로는 잘 안 보여서)
   const PILL_HOLD = '<span class="flag-pill fp-hold" title="Hold"><i class="fas fa-pause"></i>HOLD</span>';
   // 방 칸 배지는 Hold 만. 당직은 배지를 붙이면 방 칸이 한 줄 늘어나 화면이 흔들리므로 행 색·띠로만 표시
+  // ===================== 수술명 줄임말 (화면 표시만, 저장된 이름은 그대로) =====================
+  // 사용자별 목록(줄임말 관리 창에서 추가·삭제, 기본 목록은 schedule/op_abbreviations.py).
+  // 수술명 안에 표현이 있으면 줄여서 보여줌 — 대소문자·띄어쓰기·하이픈 무시, 단어 중간은 안 바꿈, 긴 표현부터.
+  // 나머지 글자((Rt) 등)는 그대로. 마우스를 올리면 말풍선에 원래 이름 전체가 나옴.
+  let ABBR = JSON.parse(document.getElementById("abbr-data").textContent);
+  let abbrRules = [];
+  const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function buildAbbrRules() {
+    abbrRules = ABBR.filter(i => i && i.phrase && i.abbr).map(i => ({
+      re: new RegExp("(?<![A-Za-z0-9])" + i.phrase.trim().split(/[\s-]+/).map(escRe).join("[\\s-]+") + "(?![A-Za-z0-9])", "gi"),
+      abbr: i.abbr, len: i.phrase.length,
+    })).sort((a, b) => b.len - a.len);
+  }
+  buildAbbrRules();
+  function shortOpName(name) {
+    let out = String(name || "");
+    abbrRules.forEach(({ re, abbr }) => { out = out.replace(re, abbr); });
+    return out.replace(/\s{2,}/g, " ").trim();
+  }
+
+  // ----- 수술 바에 마우스를 올리면: 원래 수술명 전체 + 시간·집도의 + 상태 (바로 뜨는 말풍선) -----
+  const opTip = document.createElement("div");
+  opTip.className = "op-tip";
+  opTip.hidden = true;
+  document.body.appendChild(opTip);
+  let opTipFor = null;
+  function showOpTip(bar) {
+    const c = findCase(bar.dataset.tip);
+    if (!c) return;
+    const sub = [c.duration ? c.duration + "분" : "", c.surgeon, c.department].filter(Boolean).join(" · ");
+    opTip.innerHTML = `<b>${esc(c.surgery_name) || "-"}</b>${sub ? `<span>${esc(sub)}</span>` : ""}<small>${esc(c.status || "")}</small>`;
+    (document.fullscreenElement || document.body).appendChild(opTip);
+    opTip.hidden = false;
+    const r = bar.getBoundingClientRect(), w = opTip.offsetWidth, h = opTip.offsetHeight;
+    opTip.style.left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8) + "px";
+    opTip.style.top = (r.bottom + 6 + h > window.innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+    opTipFor = bar;
+  }
+  function hideOpTip() { opTip.hidden = true; opTipFor = null; }
+  document.addEventListener("mouseover", (e) => {
+    const bar = e.target.closest && e.target.closest(".op-bar[data-tip]");
+    if (bar === opTipFor) return;
+    if (!bar || document.body.classList.contains("is-dragging")) return hideOpTip();
+    showOpTip(bar);
+  });
+  window.addEventListener("scroll", hideOpTip, { passive: true });
+  document.addEventListener("pointerdown", hideOpTip);
+
   const flagIcons = (c) => (c.hold ? PILL_HOLD : "");
 
   // ===================== 근무자 명단 · 방킵 =====================
@@ -735,7 +813,7 @@
     document.getElementById("holdList").innerHTML = held.map(([r, c]) => `<li>
         <span class="side-room">${esc(r.room)}</span>
         <div class="side-main">
-          <span class="side-op" title="${esc(c.surgery_name)}">${esc(c.time_slot)} ${esc(c.surgery_name)}</span>
+          <span class="side-op" title="${esc(c.surgery_name)}">${esc(c.time_slot)} ${esc(shortOpName(c.surgery_name))}</span>
           <span class="side-sub">${esc([c.patient_name, c.surgeon, c._anes && "마취 " + c._anes].filter(Boolean).join(" · "))}</span>
         </div>
         <button type="button" class="side-release" data-release="${c.id}" title="Hold 해제"><i class="fas fa-play"></i></button>
@@ -836,6 +914,7 @@
     exp.hidden = r.cases.length < 2;
     exp.innerHTML = expanded.has(r.room) ? '<i class="fas fa-compress-alt"></i> 일정 접기' : '<i class="fas fa-list"></i> 전체 일정 보기';
     menu.hidden = false;
+    fitOpNameInput();   // 보이고 나서 높이를 잼 (숨겨진 동안은 0)
     const a = anchor.getBoundingClientRect();
     menu.style.left = Math.max(8, Math.min(a.left, window.innerWidth - menu.offsetWidth - 8)) + "px";
     const below = a.bottom + 4;
@@ -928,10 +1007,60 @@
     }
   });
   document.addEventListener("click", (e) => {
-    if (!menu.hidden && !menu.contains(e.target) && !e.target.closest("[data-case-menu]")) closeRoomMenu();
+    if (!menu.hidden && !menu.contains(e.target) && !e.target.closest("[data-case-menu], .op-bar[data-tip]")) closeRoomMenu();
   });
   // ----- 삭제된 수술 (휴지통): 복원 / 영구 삭제 -----
   const TRASH_URL = "{% url 'schedule_trash' %}";
+  // ----- 수술명 줄임말 관리 -----
+  const ABBR_URL = "{% url 'schedule_abbreviations' %}";
+  const abbrModal = document.getElementById("abbrModal");
+  function renderAbbrList() {
+    const q = document.getElementById("abbrFilter").value.trim().toLowerCase();
+    const shown = ABBR.filter(i => !q || i.phrase.toLowerCase().includes(q) || i.abbr.toLowerCase().includes(q));
+    document.getElementById("abbrList").innerHTML = shown.map(i =>
+      `<li><span class="abbr-phrase">${esc(i.phrase)}</span><i class="fas fa-arrow-right"></i><b class="abbr-short">${esc(i.abbr)}</b>` +
+      `<button type="button" class="abbr-del" data-abbr-del="${esc(i.phrase)}" title="삭제"><i class="fas fa-times"></i></button></li>`).join("")
+      || '<li class="abbr-empty">해당하는 줄임말이 없어요</li>';
+    document.getElementById("abbrCount").textContent = `${ABBR.length}개`;
+  }
+  async function abbrAction(body) {
+    try {
+      const res = await postJSON(ABBR_URL, body);
+      ABBR = res.items;
+      buildAbbrRules();
+      renderAbbrList();
+      renderBoard();
+      renderSide();
+      return true;
+    } catch (err) { alert("줄임말을 바꾸지 못했습니다: " + err.message); return false; }
+  }
+  document.getElementById("abbrOpen").addEventListener("click", () => {
+    closeRoomMenu();
+    document.getElementById("abbrFilter").value = "";
+    renderAbbrList();
+    abbrModal.classList.add("active");
+    document.getElementById("abbrPhrase").focus();
+  });
+  abbrModal.addEventListener("click", (e) => {
+    if (e.target === abbrModal || e.target.closest("[data-abbr-close]")) return abbrModal.classList.remove("active");
+    const del = e.target.closest("[data-abbr-del]");
+    if (del) abbrAction({ action: "remove", phrase: del.dataset.abbrDel });
+  });
+  document.getElementById("abbrFilter").addEventListener("input", renderAbbrList);
+  document.getElementById("abbrAddBtn").addEventListener("click", () => document.getElementById("abbrAddForm").requestSubmit());
+  document.getElementById("abbrAddForm").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing && e.target.matches("input")) { e.preventDefault(); e.currentTarget.requestSubmit(); }
+  });
+  document.getElementById("abbrAddForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!e.currentTarget.reportValidity()) return;
+    const phrase = document.getElementById("abbrPhrase"), short = document.getElementById("abbrShort");
+    abbrAction({ action: "add", phrase: phrase.value, abbr: short.value }).then((ok) => { if (ok) { phrase.value = ""; short.value = ""; phrase.focus(); } });
+  });
+  document.getElementById("abbrReset").addEventListener("click", () => {
+    if (confirm("추가·삭제한 것을 모두 지우고 기본 줄임말 목록으로 되돌릴까요?")) abbrAction({ action: "reset" });
+  });
+
   const trashModal = document.getElementById("trashModal");
   function setTrashCount(n) { document.getElementById("trashCount").textContent = n || ""; }
   function renderTrash(items) {
@@ -1040,13 +1169,24 @@
     if (Object.keys(patch).length) updateCase(c.id, patch);
   });
 
+  // 수술명 칸: 글자 수만큼 높이가 늘어나 끌지 않아도 전체가 보이게, Enter 는 저장 (수술명엔 줄바꿈 없음)
+  function fitOpNameInput() {
+    const el = document.getElementById("opNameInput");
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + 2 + "px";
+  }
+  document.getElementById("opNameInput").addEventListener("input", fitOpNameInput);
+  document.getElementById("opNameInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); document.getElementById("infoForm").requestSubmit(); }
+  });
+
   document.getElementById("infoForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const c = findCase(menuCaseId);
     if (!c) return;
     const patch = {};
     const slot = document.getElementById("slotInput").value.trim();
-    const name = document.getElementById("opNameInput").value.trim();
+    const name = document.getElementById("opNameInput").value.replace(/\s+/g, " ").trim();
     if (slot !== (c.time_slot || "")) patch.time_slot = slot;
     if (name && name !== c.surgery_name) patch.surgery_name = name;
     if (!name) return alert("수술명을 입력하세요.");
@@ -1099,13 +1239,16 @@
   });
 
   // ----- 근무자·마취의 칸 접기 (이 브라우저에 기억) -----
+  const collapseSetters = {};   // 카드 id → set(collapsed, remember)
   document.querySelectorAll("[data-collapse]").forEach(head => {
     const card = document.getElementById(head.dataset.collapse), key = "orb-collapse-" + head.dataset.collapse;
-    const set = (collapsed) => {
+    const set = (collapsed, remember = true) => {
       card.classList.toggle("is-collapsed", collapsed);
       head.setAttribute("aria-expanded", String(!collapsed));
+      if (!remember) return;
       try { localStorage.setItem(key, collapsed ? "1" : ""); } catch (e) { /* 저장 못 해도 동작 */ }
     };
+    collapseSetters[head.dataset.collapse] = set;
     try { if (localStorage.getItem(key) === "1") set(true); } catch (e) { /* 기본: 펼침 */ }
     head.addEventListener("click", () => set(!card.classList.contains("is-collapsed")));
     head.addEventListener("keydown", (e) => {
@@ -1331,6 +1474,12 @@
     if (memo) return openMemoModal(memo.dataset.memo);
     const anes = e.target.closest("[data-anes]");
     if (anes) return editAnesthesiologist(anes);
+    // 수술명 바: 어느 줄이든 누르면 그 수술의 메뉴 (방 맨 윗줄도 같게)
+    const opBar = e.target.closest(".op-bar[data-tip]");
+    if (opBar) {
+      if (menuCaseId === opBar.dataset.tip) return closeRoomMenu();
+      return openCaseMenu(opBar.dataset.tip, opBar);
+    }
     const menuEl = e.target.closest("[data-case-menu]");
     if (menuEl) {
       if (menuCaseId === menuEl.dataset.caseMenu) return closeRoomMenu();
@@ -1383,6 +1532,15 @@
     const fsBtn = document.getElementById("fullscreenBtn");
     fsBtn.innerHTML = document.fullscreenElement ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
     fsBtn.classList.toggle("is-active", !!document.fullscreenElement);   // 켜진 동안 흰 바탕 (교대 버튼과 같게)
+    // 전체화면에서는 '일정 업로드' 칸을 접어 둠 (나오면 원래 상태로, 저장된 설정은 그대로)
+    const upload = document.getElementById("uploadCard");
+    if (document.fullscreenElement) {
+      upload.dataset.wasCollapsed = upload.classList.contains("is-collapsed") ? "1" : "";
+      collapseSetters.uploadCard(true, false);
+    } else if (upload.dataset.wasCollapsed !== undefined) {
+      collapseSetters.uploadCard(upload.dataset.wasCollapsed === "1", false);
+      delete upload.dataset.wasCollapsed;
+    }
     fsBtn.title = document.fullscreenElement ? "전체화면 끝내기" : "전체화면";
     // 전체화면일 때도 메뉴·메모창이 보이도록 전체화면 요소 안으로 옮김
     const host = document.fullscreenElement || document.body;
@@ -1390,6 +1548,7 @@
     host.appendChild(document.getElementById("memoModal"));
     host.appendChild(addModal);
     host.appendChild(trashModal);
+    host.appendChild(abbrModal);
     closeRoomMenu();
     renderBoard();
   });
