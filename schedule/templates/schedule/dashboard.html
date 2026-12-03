@@ -74,10 +74,6 @@
 
     <!-- ===== 사이드바 ===== -->
     <aside class="orb-side">
-      <section class="side-card side-hold" id="holdCard">
-        <h4 class="side-head side-toggle" data-collapse="holdCard" role="button" tabindex="0" aria-expanded="true" title="접기/펼치기"><i class="fas fa-pause-circle"></i> Hold 수술 <span class="side-count" id="holdCount"></span><i class="fas fa-chevron-up side-caret"></i></h4>
-        <ul class="side-list" id="holdList"></ul>
-      </section>
 
       <section class="side-card side-notice" id="noticeCard">
         <h4 class="side-head side-toggle" data-collapse="noticeCard" role="button" tabindex="0" aria-expanded="true" title="접기/펼치기"><i class="fas fa-bullhorn"></i> 공지 · 메모 <span class="notice-status" id="noticeStatus"></span><i class="fas fa-chevron-up side-caret"></i></h4>
@@ -121,6 +117,11 @@
           <button type="button" class="staff-recent staff-save-all" id="anesSaveAll" hidden><i class="fas fa-thumbtack"></i> 오늘 명단 모두 고정</button>
           <details class="staff-help"><summary>사용법</summary><p class="staff-hint">이름을 수술의 <b>마취의 칸으로 끌어다 놓으면</b> 배정돼요. 칸의 이름을 다른 수술로 끌면 옮겨지고, 이 칸으로 끌어오면 지워져요. 마취의 칸을 눌러 직접 입력해도 돼요. 이름을 <b>누르면</b> 😭 오늘 당직 · 💤 어제 당직 · 퇴근 · 📌 고정을 표시해요. <b>고정</b>한 사람은 다음 날에도 자동으로 들어오고, ×는 오늘만 빼요.</p></details>
         </div>
+      </section>
+
+      <section class="side-card side-hold" id="holdCard">
+        <h4 class="side-head side-toggle" data-collapse="holdCard" role="button" tabindex="0" aria-expanded="true" title="접기/펼치기"><i class="fas fa-pause-circle"></i> Hold 수술 <span class="side-count" id="holdCount"></span><i class="fas fa-chevron-up side-caret"></i></h4>
+        <ul class="side-list" id="holdList"></ul>
       </section>
 
       <section class="side-card" id="uploadCard">
@@ -1099,13 +1100,16 @@
   });
 
   // ----- 근무자·마취의 칸 접기 (이 브라우저에 기억) -----
+  const collapseSetters = {};   // 카드 id → set(collapsed, remember)
   document.querySelectorAll("[data-collapse]").forEach(head => {
     const card = document.getElementById(head.dataset.collapse), key = "orb-collapse-" + head.dataset.collapse;
-    const set = (collapsed) => {
+    const set = (collapsed, remember = true) => {
       card.classList.toggle("is-collapsed", collapsed);
       head.setAttribute("aria-expanded", String(!collapsed));
+      if (!remember) return;
       try { localStorage.setItem(key, collapsed ? "1" : ""); } catch (e) { /* 저장 못 해도 동작 */ }
     };
+    collapseSetters[head.dataset.collapse] = set;
     try { if (localStorage.getItem(key) === "1") set(true); } catch (e) { /* 기본: 펼침 */ }
     head.addEventListener("click", () => set(!card.classList.contains("is-collapsed")));
     head.addEventListener("keydown", (e) => {
@@ -1383,6 +1387,15 @@
     const fsBtn = document.getElementById("fullscreenBtn");
     fsBtn.innerHTML = document.fullscreenElement ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
     fsBtn.classList.toggle("is-active", !!document.fullscreenElement);   // 켜진 동안 흰 바탕 (교대 버튼과 같게)
+    // 전체화면에서는 '일정 업로드' 칸을 접어 둠 (나오면 원래 상태로, 저장된 설정은 그대로)
+    const upload = document.getElementById("uploadCard");
+    if (document.fullscreenElement) {
+      upload.dataset.wasCollapsed = upload.classList.contains("is-collapsed") ? "1" : "";
+      collapseSetters.uploadCard(true, false);
+    } else if (upload.dataset.wasCollapsed !== undefined) {
+      collapseSetters.uploadCard(upload.dataset.wasCollapsed === "1", false);
+      delete upload.dataset.wasCollapsed;
+    }
     fsBtn.title = document.fullscreenElement ? "전체화면 끝내기" : "전체화면";
     // 전체화면일 때도 메뉴·메모창이 보이도록 전체화면 요소 안으로 옮김
     const host = document.fullscreenElement || document.body;
