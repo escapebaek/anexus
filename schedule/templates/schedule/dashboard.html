@@ -154,6 +154,9 @@
           </div>
         </form>
       </section>
+
+      <!-- 수술명 줄임말 관리 (전체화면에서는 숨김) -->
+      <button type="button" class="side-abbr-btn" id="abbrOpen" title="현황판에서 수술명을 줄여 보일 표현 추가·삭제"><i class="fas fa-compress-alt"></i> 수술명 줄임말 관리</button>
       <div class="orb-build">build {{ build_version }}</div>
     </aside>
   </div>
@@ -191,7 +194,7 @@
   <button type="button" class="rm-opt" data-status="ongoing"><i class="fas fa-play-circle"></i> 수술 진행중</button>
   <button type="button" class="rm-opt" data-status="finished"><i class="fas fa-check-circle"></i> 수술 완료</button>
   <button type="button" class="rm-opt" data-status="pending"><i class="far fa-clock"></i> 예정</button>
-  <div class="rm-group rm-group-row">수술 정보 <button type="button" class="rm-link" id="abbrOpen" title="현황판에서 수술명을 줄여 보일 표현 추가·삭제"><i class="fas fa-compress-alt"></i> 줄임말 관리</button></div>
+  <div class="rm-group">수술 정보</div>
   <form class="rm-info" id="infoForm" autocomplete="off">
     <label class="rm-time"><span>예정</span><input type="text" id="slotInput" maxlength="10" placeholder="09:30" title="예정 시각 (예: 09:30, 8A)" /></label>
     <textarea id="opNameInput" maxlength="200" rows="1" placeholder="수술명" title="수술명 (Enter: 저장)"></textarea>
