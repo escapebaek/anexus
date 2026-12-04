@@ -4214,7 +4214,7 @@ input[type="text"]:focus {
   .explanation-display-content {
     color: #555 !important;
   }
-} /*# sourceMappingURL=components.css.map */
+}
 /* Footer social icons: tidy proportions and spacing */
 .social-icons{display:flex;justify-content:center;gap:12px}
 .social-icons a{width:44px;height:44px;margin:0;padding:0;line-height:1;display:inline-flex;align-items:center;justify-content:center}
