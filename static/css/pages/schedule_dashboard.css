@@ -373,7 +373,8 @@ tbody.room.has-oncall .main-row:not(.is-hold) .c-room { background: var(--st-onc
 .tag-hold { background: var(--st-hold); }
 /* Hold 바 위의 경과·종료 예정 글자: 빨간 바탕에서도 읽히게 */
 tr.is-hold .op-bar .eta, tr.is-hold .op-bar .eta * { color: #822727 !important; }
-.tag-oncall { background: var(--st-oncall); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); }
+/* 당직 글자 배지: 바깥 흰 테두리는 수술명 칸(overflow:hidden)에 잘려 깨져 보여서, 안쪽 옅은 선으로 */
+.tag-oncall { background: var(--st-oncall); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
 .sub-row { cursor: pointer; }
 .sub-row:hover td, .sub-row:hover th { background: #f3f5fa; }
 .sub-row .room-flags { margin-top: 2px; }
