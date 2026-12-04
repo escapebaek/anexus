@@ -1486,3 +1486,45 @@ body.drag-relief .side-anes.is-drop .staff-body::before { content: "여기에 �
   .op-bar > .at { display: none; }              /* 마취 방법은 바 색으로 보임 */
   .op-name { font-size: 11.5px; }
 }
+
+/* ---------- 상단 바 배치 (화면 너비별) ----------
+   넓은 화면: 로고 | 현황 | 시계 | 버튼 한 줄.
+   중간 화면(노트북): 버튼이 아래 줄로 떨어져 오른쪽이 비지 않도록
+   오른쪽 칸에 시계(위) + 버튼(아래)을 쌓음.
+   좁은 화면: 로고·시계 / 현황 / 버튼 순서로 세로로 쌓음. */
+.orb-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand stats clock"
+    "brand stats actions";
+  align-items: center;
+  gap: 8px 24px;
+}
+.orb-brand { grid-area: brand; }
+.orb-stats { grid-area: stats; min-width: 0; max-width: 760px; }
+.orb-clock { grid-area: clock; margin-left: 0; justify-self: end; align-self: end; }
+.orb-actions { grid-area: actions; justify-self: end; align-self: start; }
+@media (min-width: 1440px) {
+  .orb-top {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand stats clock actions";
+  }
+  .orb-clock, .orb-actions { align-self: center; }
+}
+@media (max-width: 1180px) {
+  .orb-sub { display: none; }
+  .orb-top { column-gap: 16px; }
+}
+@media (max-width: 860px) {
+  .orb-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand clock"
+      "stats stats"
+      "actions actions";
+  }
+  .orb-clock { align-self: center; }
+  .orb-actions { justify-self: stretch; }
+  .orb-sub { display: block; }
+}
