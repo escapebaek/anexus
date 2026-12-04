@@ -49,8 +49,6 @@
         <button
           class="navbar-toggler"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
           aria-controls="navbarNav"
           aria-expanded="false"
           aria-label="Toggle navigation"
@@ -143,9 +141,6 @@
       </div>
     </footer>
 
-    <!-- Bootstrap 5 Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
     <!-- Optimized Global JavaScript -->
     <script>
       document.addEventListener("DOMContentLoaded", function () {
@@ -182,14 +177,22 @@
           });
         }
 
-        // 모바일 메뉴: 펼친 채로 바깥(본문)을 누르면 닫기
+        // 모바일 메뉴 (햄버거): 버튼으로 열고 닫기, 펼친 채로 바깥(본문)을 누르면 닫기
         const navMenu = document.getElementById("navbarNav");
-        if (navMenu && window.bootstrap) {
-          const closeMenu = () => {
-            if (navMenu.classList.contains("show")) bootstrap.Collapse.getOrCreateInstance(navMenu, { toggle: false }).hide();
+        const navToggler = document.querySelector("#mainNavbar .navbar-toggler");
+        if (navMenu && navToggler) {
+          const setMenu = (open) => {
+            navMenu.classList.toggle("show", open);
+            navToggler.classList.toggle("collapsed", !open);
+            navToggler.setAttribute("aria-expanded", open ? "true" : "false");
           };
+          setMenu(false);
+          navToggler.addEventListener("click", () => setMenu(!navMenu.classList.contains("show")));
           document.addEventListener("click", (e) => {
-            if (!e.target.closest("#mainNavbar")) closeMenu();
+            if (navMenu.classList.contains("show") && !e.target.closest("#mainNavbar")) setMenu(false);
+          });
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && navMenu.classList.contains("show")) { setMenu(false); navToggler.focus(); }
           });
         }
 
