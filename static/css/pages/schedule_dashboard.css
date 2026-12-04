@@ -169,9 +169,9 @@ tr.is-hold .op-bar .at { color: #9b2c2c; box-shadow: inset 0 0 0 1px #f5c2c2; }
 .orb-anes-legend .at-EA { background: #f9a8d4; }   /* 경막외 */
 .orb-anes-legend .at-CSE { background: #a5b4fc; }  /* 척추경막외 병용 */
 .orb-anes-legend .at-BL { background: #99f6e4; }   /* 신경차단 */
-.orb-anes-legend .at-MAC { background: #bbf7d0; }  /* MAC */
-.orb-anes-legend .at-LA { background: #fff; }      /* 국소 */
-.orb-anes-legend .at-etc { background: #cbd5e1; }
+.orb-anes-legend .at-MAC { background: #fcd98a; }  /* MAC (초록은 당직과 겹쳐 호박색) */
+.orb-anes-legend .at-LA { background: #d4d4d4; }   /* 국소 (흰색 대신 눈에 덜 띄는 회색) */
+.orb-anes-legend .at-etc { background: #d9d2c8; }
 /* 헤더 숫자 칸: 큰 숫자 + 작은 이름, 위쪽 색 띠로 상태 구분 */
 .orb-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
 .tile {
@@ -1445,3 +1445,18 @@ body.drag-relief .side-anes.is-drop .staff-body::before { content: "여기에 �
 .side-abbr-btn:hover { border-style: solid; border-color: var(--orb-primary); background: #f4f7fb; }
 .side-abbr-btn i { font-size: 11px; }
 .orb:fullscreen .side-abbr-btn { display: none; }
+
+/* ===== 마취 방법별 수술 바 색: 시작 전(예정)은 연한 색, 진행 중은 진한 색 =====
+   마취 방법이 없으면 예전처럼 진행중 남색 · 예정 보라. Hold(빨강)·당직(초록) 표시가 이 색보다 우선 */
+.ab-GA  { --ab-1: #2b5876; --ab-2: #3d6f9f; --ab-bg: #e2edf8; --ab-ink: #24507a; }
+.ab-SA  { --ab-1: #6a4cc2; --ab-2: #8065d6; --ab-bg: #eee8fd; --ab-ink: #563aa8; }
+.ab-EA  { --ab-1: #b4447f; --ab-2: #c95f97; --ab-bg: #fbe9f2; --ab-ink: #9b2f68; }
+.ab-CSE { --ab-1: #4552c4; --ab-2: #5d6ad8; --ab-bg: #e9ebfd; --ab-ink: #3742a8; }
+.ab-BL  { --ab-1: #0f7f73; --ab-2: #1f998b; --ab-bg: #dff5f1; --ab-ink: #0c6a60; }
+.ab-MAC { --ab-1: #a8650f; --ab-2: #c27e22; --ab-bg: #fbf0d9; --ab-ink: #85500a; }
+/* 국소: 푸른 기 없는 순수 회색 — GA(파랑)·MAC(호박)과 구분되고 눈에 덜 띄게 */
+.ab-LA  { --ab-1: #6e6e6e; --ab-2: #8a8a8a; --ab-bg: #f1f1f1; --ab-ink: #555555; }
+.ab-etc { --ab-1: #7d7268; --ab-2: #958a7f; --ab-bg: #f3efea; --ab-ink: #5f564d; }
+.op-ongoing[class*="ab-"] { background: linear-gradient(135deg, var(--ab-1), var(--ab-2)); box-shadow: 0 2px 8px rgba(30, 40, 60, 0.22); }
+.op-pending[class*="ab-"] { background: var(--ab-bg); color: var(--ab-ink); border-left-color: var(--ab-1); }
+.op-pending[class*="ab-"] .at { color: var(--ab-ink); box-shadow: inset 0 0 0 1px var(--ab-1); }
