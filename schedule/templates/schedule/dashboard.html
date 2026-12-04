@@ -333,7 +333,7 @@
   const BOARD = JSON.parse(document.getElementById("board-data").textContent);
   const SCHEDULE_URL = (id) => "{% url 'schedule_update' 0 %}".replace("/0/", `/${id}/`);
   const NOTICE_URL = "{% url 'schedule_notice' %}";
-  // 마취 방법: 코드 -> 표시 이름 (색은 CSS .at-코드)
+  // 마취 방법: 코드 -> 표시 이름 (색은 CSS .at-코드 · 수술 바는 .ab-코드: 시작 전 연한 색, 진행 중 진한 색)
   const ANES_TYPES = [
     ["GA", "전신"], ["SA", "척추"], ["EA", "경막외"], ["CSE", "CSE"], ["BL", "Block"], ["MAC", "MAC"], ["LA", "국소"],
   ];
@@ -392,7 +392,7 @@
     const patient = [c.patient_name, c.patient_info].filter(Boolean).join(" ");
     return `
       <td class="c-time">${reorderMode ? `<span class="rh" data-reorder="${c.id}" title="끌어서 순서·방 바꾸기"><i class="fas fa-grip-vertical"></i></span>` : ""}<span>${esc(c.time_slot) || "-"}</span>${extraTime || ""}</td>
-      <td class="c-op"><div class="op-bar op-${c.group}"${c.group === "ongoing" ? ` data-eta="${c.id}"` : ""} data-tip="${c.id}">
+      <td class="c-op"><div class="op-bar op-${c.group}${c.anesthesia_type ? ` ab-${ANES_LABEL[c.anesthesia_type] ? c.anesthesia_type : "etc"}` : ""}"${c.group === "ongoing" ? ` data-eta="${c.id}"` : ""} data-tip="${c.id}">
         ${c.group === "finished" ? '<i class="fas fa-check"></i>' : ""}
         ${compact ? "" : anesBadge(c.anesthesia_type)}<div class="op-text"><span class="op-name">${c.hold ? '<span class="op-tag tag-hold">HOLD</span>' : ""}${c.on_call ? '<span class="op-tag tag-oncall">당직</span>' : ""}${esc(shortOpName(c.surgery_name)) || "-"}</span>${small}</div>${c.group === "ongoing" && !etaLine ? '<span class="eta"></span>' : ""}</div></td>
       <td class="c-anes" data-anes="${c.id}" title="${c._anesInherited ? "앞 수술 마취의를 이어받음 · 클릭하거나 끌어다 놓아 바꾸기" : "클릭해서 입력 · 마취의 명단에서 끌어다 놓기"}">${c.anesthesiologist
