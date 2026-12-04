@@ -170,7 +170,7 @@ tr.is-hold .op-bar .at { color: #9b2c2c; box-shadow: inset 0 0 0 1px #f5c2c2; }
 .orb-anes-legend .at-CSE { background: #a5b4fc; }  /* 척추경막외 병용 */
 .orb-anes-legend .at-BL { background: #99f6e4; }   /* 신경차단 */
 .orb-anes-legend .at-MAC { background: #fcd98a; }  /* MAC (초록은 당직과 겹쳐 호박색) */
-.orb-anes-legend .at-LA { background: #cfd6df; }   /* 국소 (흰색 대신 눈에 덜 띄는 회색) */
+.orb-anes-legend .at-LA { background: #d4d4d4; }   /* 국소 (흰색 대신 눈에 덜 띄는 회색) */
 .orb-anes-legend .at-etc { background: #d9d2c8; }
 /* 헤더 숫자 칸: 큰 숫자 + 작은 이름, 위쪽 색 띠로 상태 구분 */
 .orb-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1454,8 +1454,9 @@ body.drag-relief .side-anes.is-drop .staff-body::before { content: "여기에 �
 .ab-CSE { --ab-1: #4552c4; --ab-2: #5d6ad8; --ab-bg: #e9ebfd; --ab-ink: #3742a8; }
 .ab-BL  { --ab-1: #0f7f73; --ab-2: #1f998b; --ab-bg: #dff5f1; --ab-ink: #0c6a60; }
 .ab-MAC { --ab-1: #a8650f; --ab-2: #c27e22; --ab-bg: #fbf0d9; --ab-ink: #85500a; }
-.ab-LA  { --ab-1: #5f6b7d; --ab-2: #7a8698; --ab-bg: #eef1f5; --ab-ink: #4a5568; }
-.ab-etc { --ab-1: #74695c; --ab-2: #8c8173; --ab-bg: #f2eee9; --ab-ink: #5c5348; }
+/* 국소: 푸른 기 없는 순수 회색 — GA(파랑)·MAC(호박)과 구분되고 눈에 덜 띄게 */
+.ab-LA  { --ab-1: #6e6e6e; --ab-2: #8a8a8a; --ab-bg: #f1f1f1; --ab-ink: #555555; }
+.ab-etc { --ab-1: #7d7268; --ab-2: #958a7f; --ab-bg: #f3efea; --ab-ink: #5f564d; }
 .op-ongoing[class*="ab-"] { background: linear-gradient(135deg, var(--ab-1), var(--ab-2)); box-shadow: 0 2px 8px rgba(30, 40, 60, 0.22); }
 .op-pending[class*="ab-"] { background: var(--ab-bg); color: var(--ab-ink); border-left-color: var(--ab-1); }
 .op-pending[class*="ab-"] .at { color: var(--ab-ink); box-shadow: inset 0 0 0 1px var(--ab-1); }
