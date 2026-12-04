@@ -1463,3 +1463,26 @@ body.drag-relief .side-anes.is-drop .staff-body::before { content: "여기에 �
 .op-ongoing[class*="ab-"] { background: linear-gradient(135deg, var(--ab-1), var(--ab-2)); box-shadow: 0 2px 8px rgba(30, 40, 60, 0.22); }
 .op-pending[class*="ab-"] { background: var(--ab-bg); color: var(--ab-ink); border-left-color: var(--ab-1); }
 .op-pending[class*="ab-"] .at { color: var(--ab-ink); box-shadow: inset 0 0 0 1px var(--ab-1); }
+
+/* ===== 수술 바가 좁을 때: 수술명 먼저 =====
+   바 폭(컨테이너 쿼리)에 따라 종료 예정 시각을 먼저 줄이고·숨기고, 수술명 글자는 조금씩 작게 (최소 11.5px).
+   숨긴 내용은 마우스를 올리면 말풍선, 누르면 수술 메뉴에서 볼 수 있음 */
+.op-bar { container-type: inline-size; }
+.op-bar .op-text { flex: 1 1 auto; min-width: 3.5em; }
+.op-bar .eta { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+@container (max-width: 250px) {
+  .eta small { display: none; }                 /* '경과 1:20' 같은 작은 줄은 빼고 시각만 */
+  .op-name { font-size: 12.5px; }
+}
+@container (max-width: 205px) {
+  .eta { display: none; }                       /* 종료 예정 시각은 숨기고 수술명에 자리 */
+  .op-bar .at { min-width: 24px; padding: 0 3px; font-size: 9.5px; }
+}
+@container (max-width: 165px) {
+  .op-name { font-size: 12px; letter-spacing: -0.2px; }
+  .op-text small { font-size: 10px; }
+}
+@container (max-width: 130px) {
+  .op-bar > .at { display: none; }              /* 마취 방법은 바 색으로 보임 */
+  .op-name { font-size: 11.5px; }
+}
