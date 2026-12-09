@@ -373,7 +373,8 @@ def extract_schedules_from_text(source_text, source_filename=""):
         parsed = json.loads(text)
         schedules = parsed["schedules"]
     except (KeyError, IndexError, json.JSONDecodeError, TypeError) as exc:
-        logger.error("Failed to parse Gemini response: %s / raw=%s", exc, response.text[:1000])
+        # 응답 원문에는 환자 정보가 들어 있어 로그에 남기지 않음 (길이만)
+        logger.error("Failed to parse Gemini response: %s (response length %d)", exc, len(response.text or ""))
         raise ScheduleExtractionError("Gemini 응답을 해석하지 못했습니다. 파일 내용을 확인 후 다시 시도해주세요.") from exc
 
     if not isinstance(schedules, list):

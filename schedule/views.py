@@ -26,6 +26,7 @@ from .gemini_client import ScheduleExtractionError
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.cache import never_cache
 import hashlib
 import json
 import logging
@@ -305,6 +306,7 @@ def normalize_time_slot(value):
     return text[:FIELD_MAX_LENGTHS["time_slot"]]
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 def schedule_dashboard(request):
@@ -337,7 +339,7 @@ def schedule_dashboard(request):
             except (ScheduleExtractionError, ValueError) as exc:
                 error_message = str(exc)
             except Exception:
-                logger.exception("Schedule upload failed for user=%s", request.user)
+                logger.exception("Schedule upload failed for user=%s", request.user.pk)
                 error_message = "일정을 처리하는 중 예기치 못한 오류가 발생했습니다. 잠시 후 다시 시도해주세요."
 
     job = None
@@ -479,6 +481,7 @@ def run_upload_job(job_id, source_text):
 STALE_JOB_AFTER = timedelta(minutes=12)
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 def upload_job_status(request, job_id):
@@ -547,7 +550,7 @@ def create_schedules_from_records(records, user):
             continue
         data = _normalize_record(raw_record)
         if not _has_identity(data):
-            logger.warning("Skipping unidentifiable schedule record: %r", raw_record)
+            logger.warning("Skipping unidentifiable schedule record (keys: %s)", sorted(raw_record))  # 값은 남기지 않음 (환자 정보)
             continue
         SurgerySchedule.objects.create(user=user, **data)
 
@@ -640,7 +643,7 @@ def update_schedules_from_records(records, user, existing_schedules):
             continue
         data = _normalize_record(raw_record)
         if not _has_identity(data):
-            logger.warning("Skipping unidentifiable schedule record: %r", raw_record)
+            logger.warning("Skipping unidentifiable schedule record (keys: %s)", sorted(raw_record))  # 값은 남기지 않음 (환자 정보)
             continue
         datas.append(data)
 
@@ -705,19 +708,21 @@ def update_schedules_from_records(records, user, existing_schedules):
     stale = [schedule for schedule in existing_schedules
              if schedule.id not in claimed_ids and not schedule.manual and schedule.deleted_at is None]
     if stale:
+        # 로그에는 환자 이름·등록번호를 남기지 않음 (Render 로그는 외부 서비스에 보관됨) - 어느 칸인지만
         logger.warning(
             "update_schedules_from_records: deleting %d unmatched schedule(s) for user=%s: %s",
-            len(stale), user,
-            [(s.id, s.patient_name, s.surgery_name, s.surgeon, s.patient_info) for s in stale],
+            len(stale), user.pk,
+            [(s.id, s.date.isoformat(), s.room, s.time_slot) for s in stale],
         )
         SurgerySchedule.all_objects.filter(id__in=[schedule.id for schedule in stale]).delete()
 
     logger.info(
         "update_schedules_from_records: user=%s matched=%d created=%d deleted=%d",
-        user, len(assigned), created_count, len(stale),
+        user.pk, len(assigned), created_count, len(stale),
     )
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 @require_POST
@@ -828,6 +833,7 @@ def update_schedule(request, schedule_id):
     return JsonResponse({"status": "success", "room": board["rooms"][0]})
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 @require_POST
@@ -884,6 +890,7 @@ def trash_list(user):
     } for s in rows]
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 @require_http_methods(["GET", "POST"])
@@ -912,6 +919,7 @@ def schedule_trash(request):
     return JsonResponse({"status": "success", "trash": trash_list(user), "board": board})
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 @require_POST
@@ -926,6 +934,7 @@ def save_notice(request):
     return JsonResponse({"status": "success", "updated_at": timezone.localtime(notice.updated_at).strftime("%H:%M")})
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 @ensure_csrf_cookie
@@ -977,6 +986,7 @@ def handle_memo(request, schedule_id):
             }, status=500)
 
 
+@never_cache
 @login_required
 def ai_check(request):
     """관리자용 로컬 AI 연결 점검: /schedule/ai-check/ 를 브라우저로 열면 어디서 막히는지 보여줌.
@@ -1146,6 +1156,7 @@ def _add_staff(user, day, names, role="keeper"):
             order += 1
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 @require_POST
@@ -1180,6 +1191,7 @@ def abbreviation_api(request):
     return JsonResponse({"status": "success", "items": items})
 
 
+@never_cache
 @login_required
 @user_is_specially_approved
 @require_POST
