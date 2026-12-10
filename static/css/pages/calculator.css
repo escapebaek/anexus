@@ -641,3 +641,99 @@
 }
 .calc.is-compact .cx-res-label { min-width: 0; }
 .calc.is-compact .cx-res-value, .calc.is-compact .cx-dual { flex-shrink: 0; white-space: nowrap; }
+
+/* ===== 카드 / 표 보기 전환 ===== */
+.cx-search-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.45rem; margin: 0; }
+.cx-view {
+  flex-shrink: 0;
+  display: inline-flex;
+  margin-left: auto;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(43, 88, 118, 0.18);
+  background: #fff;
+}
+.cx-view button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cx-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.cx-view button i { font-size: 0.7rem; }
+.cx-view button:hover { color: var(--cx-dark); }
+.cx-view button[aria-pressed="true"] { background: var(--cx-dark); color: #fff; }
+
+/* 표 보기: 약 하나가 한 줄 — [약 이름] [설정 요약 ✏️] [결과들] */
+.calc.is-table .cx-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; border-radius: 10px; overflow: hidden; border: 1px solid rgba(43, 88, 118, 0.12); background: #fff; }
+.calc.is-table .cx-grid > .cx-card {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(170px, 300px) minmax(0, 1fr);
+  grid-template-areas: "head set res" "head quick res" "head age res";
+  grid-template-rows: auto auto 1fr;
+  column-gap: 0.75rem;
+  align-items: start;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(43, 88, 118, 0.08);
+  overflow: visible;
+}
+.calc.is-table .cx-grid > .cx-card:last-child { border-bottom: 0; }
+.calc.is-table .cx-grid > .cx-card:nth-child(even) { background: #fafbfd; }
+.calc.is-table .cx-grid > .cx-card:hover { background: #f1f5fa; transform: none; box-shadow: none; }
+.calc.is-table .cx-card::before { display: none; }
+.calc.is-table .cx-card-head { grid-area: head; margin: 0; padding: 0.15rem 0 0; border: 0; }
+.calc.is-table .cx-set { grid-area: set; margin: 0; }
+.calc.is-table .cx-set[open] { padding-bottom: 0.2rem; }
+.calc.is-table .cx-quick { grid-area: quick; margin: 0.3rem 0 0; }
+.calc.is-table .cx-age { grid-area: age; }
+.calc.is-table .cx-results {
+  grid-area: res;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.25rem 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.calc.is-table .cx-res {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin: 0 !important;
+  padding: 0.1rem 0.1rem 0.1rem 0.45rem;
+  border-radius: 7px;
+  border: 1px solid rgba(43, 88, 118, 0.1);
+  background: #f8fafc;
+}
+.calc.is-table .cx-res-label { font-size: 0.66rem; white-space: nowrap; }
+.calc.is-table .cx-res-label i { display: none; }
+.calc.is-table .cx-res-value, .calc.is-table .cx-dual { min-width: 48px; padding: 0.15rem 0.4rem; }
+.calc.is-table .cx-dual { flex-direction: row; align-items: baseline; gap: 0.35rem; }
+/* 표 보기는 결과 위주 — 설정을 펼친 줄만 길어짐 */
+@media (max-width: 768px) {
+  .calc.is-table .cx-grid > .cx-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-areas: "head set" "quick quick" "res res" "age age";
+    grid-template-rows: auto;
+    row-gap: 0.3rem;
+    column-gap: 0.4rem;
+    padding: 0.4rem;
+  }
+  .calc.is-table .cx-res-label { white-space: normal; }
+}
+@media (max-width: 480px) {
+  .cx-view button span { display: none; }
+  .cx-view button { padding: 0.3rem 0.55rem; }
+}

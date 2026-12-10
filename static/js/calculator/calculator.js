@@ -3,7 +3,8 @@
 //  2) 종류 칩: 지금 모드의 약물 묶음(.cx-group)으로 바로 이동, 보고 있는 묶음 표시
 //  3) 내 농도: 바꾼 조제 농도는 이 브라우저에 기억 (기본값으로 되돌리기 가능)
 //  4) 범위 경고: 권장 범위(data-range)를 벗어나거나 농도가 기본값과 자릿수만큼 다르면 입력칸에 경고
-//  5) 한눈에 보기: 카드 압축(설정은 한 줄 요약 · 결과는 위로), 벽돌 배치, 약 이름 검색, 즐겨찾기
+//  5) 한눈에 보기: 카드 압축(설정은 한 줄 요약 · 결과는 위로), 벽돌 배치, 약 이름 검색, 즐겨찾기,
+//     카드/표 보기 전환 (마지막에 쓴 방식을 기억)
 (function () {
   const root = document.querySelector(".calc");
   const buttons = root.querySelectorAll(".cx-mode-btn");
@@ -277,6 +278,7 @@
   function layoutCard(card) {
     const grid = card.parentElement;
     if (!grid || !grid.classList.contains("cx-grid")) return;
+    if (root.classList.contains("is-table")) { card.style.gridRowEnd = ""; return; }   // 표 보기: 한 줄씩
     const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
     const h = card.getBoundingClientRect().height;
     card.style.gridRowEnd = h ? `span ${Math.ceil((h + gap) / ROW)}` : "";
@@ -352,9 +354,9 @@
   });
 
   // 검색: 약 이름 일부로 카드 거르기 (칩 줄 맨 앞)
-  const search = document.createElement("label");
+  const search = document.createElement("div");
   search.className = "cx-search";
-  search.innerHTML = '<i class="fas fa-search" aria-hidden="true"></i><input type="search" id="calcSearch" placeholder="약 이름 검색" autocomplete="off" aria-label="약 이름 검색" />';
+  search.innerHTML = '<label class="cx-search-box"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="calcSearch" placeholder="약 이름 검색" autocomplete="off" aria-label="약 이름 검색" /></label>';
   const searchInput = search.querySelector("input");
   const empty = document.createElement("p");
   empty.className = "cx-empty";
@@ -387,8 +389,33 @@
     requestAnimationFrame(() => root.querySelectorAll(".cx-grid > .cx-card").forEach(layoutCard));
   }
 
+  // 보기 방식: 카드 / 표 (약 하나가 한 줄). 마지막에 쓴 방식을 이 브라우저에 기억 (성인·소아 공통)
+  const VIEW_KEY = "calc-view";
+  const viewSwitch = document.createElement("div");
+  viewSwitch.className = "cx-view";
+  viewSwitch.setAttribute("role", "group");
+  viewSwitch.setAttribute("aria-label", "보기 방식");
+  viewSwitch.innerHTML =
+    '<button type="button" data-view="card" title="카드로 보기"><i class="fas fa-th-large"></i><span>카드</span></button>' +
+    '<button type="button" data-view="table" title="표로 보기 (약 하나가 한 줄)"><i class="fas fa-list"></i><span>표</span></button>';
+  search.appendChild(viewSwitch);
+
+  function setView(view, remember) {
+    view = view === "table" ? "table" : "card";
+    root.classList.toggle("is-table", view === "table");
+    viewSwitch.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+    if (remember) save(VIEW_KEY, view);
+    layoutAll();
+    if (ready) markActiveChip();
+  }
+  viewSwitch.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-view]");
+    if (b) setView(b.dataset.view, true);
+  });
+
   function setupCards() {
     chips.before(search);
+    setView(load(VIEW_KEY, "card"), false);
     Object.values(GRID).forEach((id) => {
       const groupsEl = document.getElementById(id);
       groupsEl.querySelectorAll(".cx-card").forEach((card) => {
