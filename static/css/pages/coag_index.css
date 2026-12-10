@@ -1,162 +1,79 @@
-/* Common Styles */
-  :root {
-    --primary-gradient: linear-gradient(135deg, #2b5876, #4e4376);
-    --primary-dark: #2b5876;
-    --primary-light: #4e4376;
-    --text-light: #ffffff;
-  }
+/* 항응고제 가이드라인 목록: 약 이름 + 상품명 작은 타일 (타일 전체가 링크) + 검색 */
+.cg {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2.5rem;
+  color: #2c3e50;
+}
+.cg-head { margin-bottom: 1rem; text-align: center; }
+.cg-title { margin: 0; font-size: 1.6rem; font-weight: 800; color: #2b5876; letter-spacing: -0.01em; }
+.cg-title i { margin-right: 0.35rem; font-size: 1.3rem; color: #4e4376; }
+.cg-sub { margin: 0.25rem 0 0.9rem; font-size: 0.85rem; color: #66707c; }
 
-  /* Page Title Styles */
-  .page-title {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: var(--primary-dark);
-    margin-bottom: 1rem;
-  }
+.cg-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(440px, 100%);
+  margin: 0 auto;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgba(43, 88, 118, 0.2);
+  border-radius: 999px;
+  background: #fff;
+  color: #66707c;
+  cursor: text;
+}
+.cg-search:focus-within { border-color: #2b5876; box-shadow: 0 0 0 3px rgba(43, 88, 118, 0.12); }
+.cg-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 0.92rem; color: #2c3e50; }
 
-  .title-underline {
-    width: 80px;
-    height: 4px;
-    background: var(--primary-gradient);
-    margin: 0 auto;
-    border-radius: 2px;
-  }
+.cg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cg-grid > li[hidden] { display: none; }
+.cg-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-height: 56px;
+  padding: 0.5rem 1.7rem 0.5rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid rgba(43, 88, 118, 0.12);
+  border-left: 3px solid #4e4376;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(43, 88, 118, 0.05);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.cg-tile:hover, .cg-tile:focus-visible {
+  border-color: rgba(43, 88, 118, 0.35);
+  border-left-color: #2b5876;
+  background: #f7f9fc;
+  box-shadow: 0 4px 12px rgba(43, 88, 118, 0.12);
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+.cg-name { font-size: 0.92rem; font-weight: 700; line-height: 1.25; color: #2b5876; }
+.cg-brand { margin-top: 0.1rem; font-size: 0.74rem; line-height: 1.3; color: #66707c; }
+.cg-go { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); font-size: 0.7rem; color: #a0aec0; transition: color 0.15s, right 0.15s; }
+.cg-tile:hover .cg-go { right: 0.55rem; color: #2b5876; }
+.cg-empty { margin: 2rem 0; text-align: center; color: #66707c; }
 
-  /* Card Styles */
-  .feature-card {
-    background: white;
-    border-radius: 12px;
-    padding: 0.75rem 0.75rem;
-    transition: all 0.25s ease;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 0.35rem;
-    height: 100%;
-  }
-
-  .feature-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
-  }
-
-  .feature-icon {
-    width: 40px;
-    height: 40px;
-    background: var(--primary-gradient);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.4rem;
-    transition: all 0.25s ease;
-    box-shadow: 0 4px 12px rgba(43, 88, 118, 0.15);
-  }
-
-  .feature-icon i {
-    font-size: 1.1rem;
-    color: white;
-  }
-
-  .feature-title {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--primary-dark);
-    margin-bottom: 0.15rem;
-    line-height: 1.2;
-  }
-
-  .feature-subtitle {
-    color: #6c757d;
-    margin-bottom: 0.4rem;
-    font-size: 0.8rem;
-    min-height: 1.6em;
-    flex: 1;
-    display: flex;
-    align-items: flex-start;
-  }
-
-  /* Guideline Card Styles */
-  .guideline-card {
-    background: white;
-    border-radius: 20px;
-    padding: 2rem;
-    height: 100%;
-    transition: all 0.3s ease;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-  }
-
-  .guideline-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-  }
-
-  .card-icon {
-    width: 60px;
-    height: 60px;
-    background: var(--primary-gradient);
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 1.5rem;
-  }
-
-  .card-icon i {
-    font-size: 1.5rem;
-    color: white;
-  }
-
-  .card-title {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--primary-dark);
-    margin-bottom: 1.5rem;
-  }
-
-  .guideline-content {
-    padding-top: 1rem;
-  }
-
-  .guideline-item {
-    margin-bottom: 1.5rem;
-  }
-
-  .guideline-item:last-child {
-    margin-bottom: 0;
-  }
-
-  .guideline-item h4 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--primary-dark);
-    margin-bottom: 0.5rem;
-  }
-
-  .guideline-item p {
-    color: #6c757d;
-    margin: 0;
-    line-height: 1.6;
-  }
-
-  /* Button Styles */
-  /* Slim pill button just for feature cards */
-  .feature-card .btn-gradient {
-    background: var(--primary-gradient);
-    color: var(--text-light);
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    border: none;
-    font-size: 0.75rem;
-    margin-top: auto;
-  }
-
-  .feature-card .btn-gradient:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(43, 88, 118, 0.2);
-    color: var(--text-light);
-  }
+@media (max-width: 576px) {
+  .cg { padding: 1rem 0.6rem 2rem; }
+  .cg-title { font-size: 1.25rem; }
+  .cg-sub { font-size: 0.78rem; margin-bottom: 0.7rem; }
+  .cg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .cg-tile { min-height: 52px; padding: 0.45rem 1.4rem 0.45rem 0.6rem; }
+  .cg-name { font-size: 0.85rem; }
+  .cg-brand { font-size: 0.7rem; }
+  .cg-go { right: 0.5rem; }
+}

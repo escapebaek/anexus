@@ -1,36 +1,64 @@
 {% extends 'base.html' %}
-{% load static %} 
+{% load static %}
+{% block title %}Coagulation Guideline · ANExUS{% endblock %}
 {% block custom_css %}
   <link href="{% static 'css/pages/coag_index.css' %}" rel="stylesheet" />
 {% endblock %}
 {% block page_content %}
-<div class="container py-5">
-  <!-- Page Header -->
-  <div class="text-center mb-4">
-    <h1 class="page-title">ASRA Guideline Based Coagulation Drug Reference</h1>
-    <div class="title-underline"></div>
-  </div>
+<div class="cg">
+  <header class="cg-head">
+    <h1 class="cg-title"><i class="fas fa-vial"></i> Coagulation Drug Reference</h1>
+    <p class="cg-sub">ASRA 가이드라인 기반 · 부위마취 전후 중단·재개 시점</p>
+    <!-- 약 이름·상품명으로 거르기 (예: Eliquis → Apixaban) -->
+    <label class="cg-search">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <input type="search" id="cgSearch" placeholder="약 이름 또는 상품명 (예: Eliquis)" autocomplete="off" aria-label="약 이름 또는 상품명 검색" />
+    </label>
+  </header>
 
-  <!-- Drug Cards Grid -->
-  <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 row-cols-xl-6 g-3">
+  <!-- 타일 전체가 링크: 약 이름 + 상품명 -->
+  <ul class="cg-grid" id="cgGrid">
     {% for coag in coags %}
-    <div class="col">
-      <div class="feature-card">
-        <div class="feature-icon">
-          <i class="fas fa-pills"></i>
-        </div>
-        <h3 class="feature-title">{{ coag.drugName }}</h3>
-        <p class="feature-subtitle">{% if coag.subtitle %}{{ coag.subtitle }}{% else %}&nbsp;{% endif %}</p>
-        <a
-          href="{% url 'coag_detail' drugName=coag.drugName %}"
-          class="btn btn-gradient"
-        >
-          View Guidelines
-          <i class="fas fa-chevron-right ms-2"></i>
-        </a>
-      </div>
-    </div>
+    <li>
+      <a class="cg-tile" href="{% url 'coag_detail' drugName=coag.drugName %}"
+         data-search="{{ coag.drugName|lower }} {{ coag.subtitle|default:''|lower }}">
+        <span class="cg-name">{{ coag.drugName }}</span>
+        {% if coag.subtitle %}<span class="cg-brand">{{ coag.subtitle }}</span>{% endif %}
+        <i class="fas fa-chevron-right cg-go" aria-hidden="true"></i>
+      </a>
+    </li>
     {% endfor %}
-  </div>
+  </ul>
+  <p class="cg-empty" id="cgEmpty" hidden></p>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const input = document.getElementById("cgSearch");
+    const tiles = [...document.querySelectorAll(".cg-tile")];
+    const empty = document.getElementById("cgEmpty");
+    function filter() {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      tiles.forEach((a) => {
+        const hit = !q || a.dataset.search.includes(q);
+        a.parentElement.hidden = !hit;
+        if (hit) shown += 1;
+      });
+      empty.hidden = shown > 0;
+      empty.textContent = `'${input.value.trim()}' 에 맞는 약이 없어요`;
+    }
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { input.value = ""; filter(); }
+      // 하나만 남았을 때 Enter 로 바로 열기
+      if (e.key === "Enter") {
+        const visible = tiles.filter((a) => !a.parentElement.hidden);
+        if (visible.length === 1) window.location.href = visible[0].href;
+      }
+    });
+  })();
+</script>
 {% endblock %}
