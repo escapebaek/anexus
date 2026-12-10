@@ -737,3 +737,30 @@
   .cx-view button span { display: none; }
   .cx-view button { padding: 0.3rem 0.55rem; }
 }
+
+/* ===== 약 이름 → 사진 + MIX 조제법 창 (카드 안 MIX 는 숨김) ===== */
+.calc .cx-card .cx-mix { display: none; }
+.calc .cx-card-head h3[role="button"] { cursor: pointer; }
+.calc .cx-card-head h3[role="button"]:hover { color: #3b6a8c; text-decoration: underline; }
+.calc .cx-card-head h3[role="button"]::after {
+  content: "\f05a";   /* info-circle: 눌러서 사진·조제법 */
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+  font-size: 0.6rem;
+  margin-left: 0.3rem;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+.calc .cx-card-head h3[role="button"]:hover::after { opacity: 0.8; }
+.calc .cx-card-head h3[role="button"]:focus-visible { outline: 2px solid var(--cx-dark); outline-offset: 2px; border-radius: 3px; }
+
+.cx-modal-img { margin-bottom: 1rem; }
+.cx-modal-img:only-child { margin-bottom: 0; }
+.cx-modal-img .cx-placeholder { padding: 1.2rem 1rem; }
+.cx-modal-img .cx-placeholder i { font-size: 2.2rem; margin-bottom: 0.5rem; }
+.cx-modal-mix { display: flex; flex-direction: column; gap: 0.6rem; text-align: left; }
+.cx-mix.cx-mix-open { display: block; margin: 0; padding: 0.7rem 0.9rem; font-size: 0.86rem; line-height: 1.55; }
+.cx-mix-open .cx-mix-title { margin: 0 0 0.35rem; font-size: 0.82rem; font-weight: 800; color: #b7791f; }
+.cx-modal-nomix { margin: 0; color: var(--cx-muted); font-size: 0.85rem; }
+/* 사진이 크면 조제법이 화면 밖으로 밀려서, 사진 높이를 줄임 */
+.cx-modal-img img { max-height: 36vh; width: auto; }
