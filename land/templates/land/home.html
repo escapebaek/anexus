@@ -115,6 +115,77 @@
       </div>
     </section>
     {% endfor %}
+
+    {% if feed %}
+    <!-- 내 소식 (승인 회원): 이어 풀기 · 게시판 · Journal Stand -->
+    <section class="lp-feed" aria-label="내 소식">
+      <article class="lp-fcard">
+        <header class="lp-fhead">
+          <span class="lp-ficon" aria-hidden="true"><i class="fas fa-question-circle"></i></span>
+          <h2>이어 풀기</h2>
+          <a class="lp-fmore" href="{% url 'question_home' %}">문제은행 <i class="fas fa-chevron-right"></i></a>
+        </header>
+        {% if feed.progress %}
+        <ul class="lp-flist">
+          {% for p in feed.progress %}
+          <li>
+            <a class="lp-fprog" href="{{ p.url }}">
+              <span class="lp-ftitle">{{ p.title|default:"풀던 문제" }}</span>
+              <span class="lp-fbar" aria-hidden="true"><span style="width: {{ p.pct }}%"></span></span>
+              <span class="lp-fmeta">{{ p.answered }} / {{ p.total }}문제 · {{ p.pct }}% · {{ p.updated_at|date:"m.d H:i" }} 저장</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="lp-fempty">풀던 문제가 없어요.<br><a href="{% url 'exam_list' %}">기출 회차 풀러 가기 <i class="fas fa-arrow-right"></i></a></p>
+        {% endif %}
+      </article>
+
+      <article class="lp-fcard">
+        <header class="lp-fhead">
+          <span class="lp-ficon" aria-hidden="true"><i class="fas fa-comments"></i></span>
+          <h2>게시판</h2>
+          <a class="lp-fmore" href="{% url 'board_index' %}">전체 <i class="fas fa-chevron-right"></i></a>
+        </header>
+        {% if feed.notices or feed.posts %}
+        <ul class="lp-flist lp-fposts">
+          {% for b in feed.notices %}
+          <li><a href="{% url 'board_detail' b.pk %}"><span class="lp-ftag is-notice">공지</span><span class="lp-ftitle">{{ b.title }}</span>{% if b.is_new %}<span class="lp-fnew">N</span>{% endif %}<time>{{ b.created_date|date:"m.d" }}</time></a></li>
+          {% endfor %}
+          {% for b in feed.posts %}
+          <li><a href="{% url 'board_detail' b.pk %}"><span class="lp-ftag">글</span><span class="lp-ftitle">{{ b.title }}</span>{% if b.is_new %}<span class="lp-fnew">N</span>{% endif %}<time>{{ b.created_date|date:"m.d" }}</time></a></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="lp-fempty">아직 글이 없어요.<br><a href="{% url 'board_create' %}">첫 글 쓰기 <i class="fas fa-arrow-right"></i></a></p>
+        {% endif %}
+      </article>
+
+      <article class="lp-fcard">
+        <header class="lp-fhead">
+          <span class="lp-ficon" aria-hidden="true"><i class="fas fa-book-open"></i></span>
+          <h2>Journal Stand</h2>
+          <a class="lp-fmore" href="{% url 'journal:journal_stand' %}">전체 <i class="fas fa-chevron-right"></i></a>
+        </header>
+        {% if feed.papers %}
+        <ul class="lp-flist">
+          {% for paper in feed.papers %}
+          <li>
+            <a class="lp-fpaper" href="{% url 'journal:paper_detail' paper.pk %}">
+              <span class="lp-fmeta">{{ paper.issue.journal.name }}</span>
+              <span class="lp-ftitle">{{ paper.title }}</span>
+              {% if paper.short_summary %}<span class="lp-fsum">{{ paper.short_summary }}</span>{% endif %}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="lp-fempty">아직 올라온 논문이 없어요.</p>
+        {% endif %}
+      </article>
+    </section>
+    {% endif %}
   </div>
 </div>
 {% endwith %}

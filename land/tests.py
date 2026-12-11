@@ -94,6 +94,38 @@ class SurgerySummaryTests(TestCase):
         self.assertNotContains(self.client.get(reverse('home')), 'class="lp-or"')   # 등록된 일정 없음
 
 
+class MemberFeedTests(TestCase):
+    """첫 화면 '내 소식': 승인 회원에게만 이어 풀기 · 게시판(공지/최신 글) · Journal 최신 논문."""
+
+    def test_member_sees_progress_notices_and_posts(self):
+        from board.models import Board
+        from exam.models import QuizProgress
+        user = get_user_model().objects.create_user('fm', 'fm@example.com', 'x', is_approved=True)
+        for i in range(3):
+            Board.objects.create(title=f'notice {i}', contents='x', author=user, is_notice=True)
+        for i in range(5):
+            Board.objects.create(title=f'post {i}', contents='x', author=user)
+        QuizProgress.objects.create(user=user, key='exam_1', url='/exam/1/questions/', title='2023년 기출',
+                                    answers={'1': 2, '2': 3}, total=40)
+        self.client.force_login(user)
+        res = self.client.get(reverse('home'))
+        feed = res.context['feed']
+        self.assertEqual([b.title for b in feed['notices']], ['notice 2', 'notice 1'])   # 최신 공지 2개
+        self.assertEqual([b.title for b in feed['posts']], ['post 4', 'post 3', 'post 2'])  # 최신 글 3개 (공지 제외)
+        self.assertEqual(feed['progress'][0].pct, 5)
+        self.assertContains(res, '이어 풀기')
+        self.assertContains(res, '2023년 기출')
+        self.assertContains(res, 'notice 2')
+
+    def test_hidden_for_anonymous_and_pending(self):
+        res = self.client.get(reverse('home'))
+        self.assertIsNone(res.context['feed'])
+        self.assertNotContains(res, '이어 풀기')
+        pending = get_user_model().objects.create_user('fp', 'fp@example.com', 'x')
+        self.client.force_login(pending)
+        self.assertIsNone(self.client.get(reverse('home')).context['feed'])
+
+
 class VisitCounterTests(TestCase):
     UA = {'HTTP_USER_AGENT': 'Mozilla/5.0 (iPhone)'}
 

@@ -41,6 +41,39 @@ def surgery_summary(user):
     return {'counts': counts, 'ongoing': ongoing}
 
 
+def member_feed(user):
+    """첫 화면 '내 소식' (승인 회원만): 이어 풀기 · 게시판 공지/최신 글 · Journal Stand 최신 논문.
+    한 곳에서 오류가 나도 첫 화면은 떠야 하므로 묶음마다 따로 감쌈."""
+    if not is_member(user):
+        return None
+    feed = {'progress': [], 'notices': [], 'posts': [], 'papers': []}
+    try:
+        from exam.models import QuizProgress
+        feed['progress'] = list(QuizProgress.objects.filter(user=user).order_by('-updated_at')[:2])
+    except Exception:
+        pass
+    try:
+        from board.models import Board
+        new_since = timezone.now() - timedelta(days=1)
+        boards = Board.objects.select_related('author').only('id', 'title', 'created_date', 'is_notice', 'author__username')
+        feed['notices'] = list(boards.filter(is_notice=True).order_by('-created_date')[:2])
+        feed['posts'] = list(boards.filter(is_notice=False).order_by('-created_date')[:3])
+        for b in feed['notices'] + feed['posts']:
+            b.is_new = b.created_date >= new_since
+    except Exception:
+        pass
+    try:
+        from journal.models import Paper
+        feed['papers'] = list(
+            Paper.objects.filter(issue__journal__is_active=True)
+            .select_related('issue__journal')
+            .only('id', 'title', 'short_summary', 'created_date', 'issue__journal__name')
+            .order_by('-created_date', '-id')[:3])
+    except Exception:
+        pass
+    return feed
+
+
 def home(request):
     # 카드가 많지 않아 구역(제목) 없이 한 묶음으로. 자주 쓰는 순서대로 위에서부터
     # (사이트 기능 → 교육용 시뮬레이터·자료 → 학회·병원 링크)
@@ -74,6 +107,7 @@ def home(request):
         'sections': sections,
         'is_member': is_member(request.user),
         'surgeries': surgery_summary(request.user),
+        'feed': member_feed(request.user),
         'visits': _visits(),
     })
 
