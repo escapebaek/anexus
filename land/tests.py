@@ -9,23 +9,22 @@ class HomeTests(TestCase):
     def make_user(self, **extra):
         return get_user_model().objects.create_user('u', 'u@example.com', 'S3cure-pass!', **extra)
 
-    def test_cards_are_grouped_into_sections(self):
+    def test_cards_in_one_group_in_requested_order(self):
         res = self.client.get(reverse('home'))
-        titles = [s['title'] for s in res.context['sections']]
-        self.assertEqual(titles, ['ANExUS', 'Calculators & Simulators', 'Resources'])
-        cards = [c for s in res.context['sections'] for c in s['cards']]
+        self.assertEqual(len(res.context['sections']), 1)   # 구역 구분 없이 한 묶음
+        cards = res.context['sections'][0]['cards']
         self.assertEqual(len(cards), 16)
         self.assertNotIn('Trends in Anesthesia', [c['title'] for c in cards])   # 추후 개발 후 다시 추가
-        # 섹션별 순서 (요청한 순서), 외부 링크는 external 로 표시 (새 탭)
-        order = [[c['title'] for c in s['cards']] for s in res.context['sections'][:2]]
-        self.assertEqual(order, [
-            ['Board', 'Schedule', 'Record', 'Anes Chat', 'Questions', 'Journal Stand'],
-            ['Drug Calculator', 'Coagulation Guideline', 'Drug Dictionary', 'Virtual TEE', 'Virtual FOB'],
+        # 요청한 순서가 맨 앞, 나머지는 그 뒤
+        self.assertEqual([c['title'] for c in cards[:8]], [
+            'Schedule', 'Drug Calculator', 'Coagulation Guideline', 'Board', 'Questions',
+            'Anes Chat', 'Record', 'Journal Stand',
         ])
+        # 외부 링크는 external 로 표시 (새 탭)
         external = {c['title'] for c in cards if c['external']}
         self.assertIn('Anes Chat', external)
         self.assertFalse({'Board', 'Schedule', 'Coagulation Guideline', 'Drug Dictionary'} & external)
-        self.assertTrue(all(c['external'] for c in res.context['sections'][2]['cards']))
+        self.assertTrue({'KSA', 'NYSORA', 'ACCRAC', 'Virtual TEE'} <= external)
 
     def test_anonymous_cards_go_to_login(self):
         res = self.client.get(reverse('home'))
