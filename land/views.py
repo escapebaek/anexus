@@ -42,45 +42,31 @@ def surgery_summary(user):
 
 
 def home(request):
+    # 카드가 많지 않아 구역(제목) 없이 한 묶음으로. 자주 쓰는 순서대로 위에서부터
+    # (사이트 기능 → 교육용 시뮬레이터·자료 → 학회·병원 링크)
     sections = [
         {
-            'id': 'anexus',
-            'cols': 5,  # 넓은 화면에서 한 줄 카드 수 (5장 한 줄)
-            'title': 'ANExUS',
-            'subtitle': 'Built-in tools for daily practice and study.',
+            'id': 'features-all',
+            'cols': 4,  # 넓은 화면에서 한 줄 카드 수 (16장 = 4×4)
+            'title': '',
+            'subtitle': '',
             'cards': [
-                _card('Board', 'Join discussions and share knowledge.', reverse('board_index'), 'fas fa-comments'),
                 _card('Schedule', 'Surgery schedule for today.', reverse('schedule_dashboard'), 'fas fa-calendar-alt'),
-                _card('Record', 'Anesthesia record for today.', reverse('anesthesia_record'), 'fas fa-pencil-alt'),
-                _card('Anes Chat', 'Chat with other anesthesiologists.', 'https://escapebaek.github.io/chat/', 'fas fa-user-friends'),
-                _card('Questions', 'Practice questions for the board exam.', reverse('question_home'), 'fas fa-question-circle'),
-                _card('Journal Stand', 'Read the latest issues from our curated journals.', reverse('journal:journal_stand'), 'fas fa-book-open'),
-            ],
-        },
-        {
-            'id': 'tools',
-            'cols': 5,  # 넓은 화면에서 한 줄 카드 수 (5장 한 줄)
-            'title': 'Calculators & Simulators',
-            'subtitle': 'Quick calculations and hands-on learning.',
-            'cards': [
                 _card('Drug Calculator', 'Adult & pediatric dosages on one page.', reverse('calculator'), 'fas fa-calculator'),
                 _card('Coagulation Guideline', 'Find the latest coagulation guidelines.', reverse('coag_index'), 'fas fa-vial'),
+                _card('Board', 'Join discussions and share knowledge.', reverse('board_index'), 'fas fa-comments'),
+                _card('Questions', 'Practice questions for the board exam.', reverse('question_home'), 'fas fa-question-circle'),
+                _card('Anes Chat', 'Chat with other anesthesiologists.', 'https://escapebaek.github.io/chat/', 'fas fa-user-friends'),
+                _card('Record', 'Anesthesia record for today.', reverse('anesthesia_record'), 'fas fa-pencil-alt'),
+                _card('Journal Stand', 'Read the latest issues from our curated journals.', reverse('journal:journal_stand'), 'fas fa-book-open'),
                 _card('Drug Dictionary', 'Find the latest drug information.', reverse('drugdictionary:drug_info'), 'fas fa-pills'),
                 _card('Virtual TEE', 'Virtual TEE for education.', 'https://pie.med.utoronto.ca/TEE/TEE_content/TEE_standardViews_intro.html', 'fas fa-heartbeat'),
                 _card('Virtual FOB', 'Virtual FOB for education.', 'https://pie.med.utoronto.ca/VB/VB_content/simulation.html', 'fas fa-lungs'),
-            ],
-        },
-        {
-            'id': 'resources',
-            'cols': 5,  # 넓은 화면에서 한 줄 카드 수 (끝줄이 한두 장만 남지 않게)
-            'title': 'Resources',
-            'subtitle': 'Societies, references and learning materials.',
-            'cards': [
-                _card('KSA', 'Korean Society of Anesthesiologists.', 'https://www.anesthesia.or.kr/', 'fas fa-user-md'),
-                _card('SNUH Anesthesia', 'More information for alumni.', 'https://dept.snuh.org/dept/AN/index.do', 'fas fa-hospital'),
                 _card('NYSORA', 'Renowned educational organization in anesthesiology.', 'https://www.nysora.com/', 'fas fa-book-medical'),
                 _card('OrphanAnesthesia', 'Anesthesia care for rare diseases.', 'https://www.orphananesthesia.eu/en/rare-diseases/published-guidelines.html', 'fas fa-dna'),
                 _card('ACCRAC', 'Podcast for board examination.', 'https://accrac.com/', 'fas fa-podcast'),
+                _card('KSA', 'Korean Society of Anesthesiologists.', 'https://www.anesthesia.or.kr/', 'fas fa-user-md'),
+                _card('SNUH Anesthesia', 'More information for alumni.', 'https://dept.snuh.org/dept/AN/index.do', 'fas fa-hospital'),
             ],
         },
     ]
