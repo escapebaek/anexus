@@ -241,6 +241,16 @@
     const head = card.querySelector(":scope > .cx-card-head");
     const results = card.querySelector(":scope > .cx-results");
     if (!head) return;
+    // 약 이름: 누르면 사진 + MIX 조제법 창 (성인 카드의 onclick="AdultCalc.openDrugModal('id')" 에서 사진 id 만 가져옴)
+    const h3 = head.querySelector("h3");
+    if (h3) {
+      const m = /openDrugModal\('(\w+)'\)/.exec(h3.getAttribute("onclick") || "");
+      if (m) h3.dataset.img = m[1];
+      h3.removeAttribute("onclick");
+      h3.setAttribute("role", "button");
+      h3.tabIndex = 0;
+      h3.title = "사진 · MIX 조제법 보기";
+    }
     // 매번 바꾸는 칸은 펼침 밖으로 (국소마취제 사용량 · Epinephrine)
     const quick = document.createElement("div");
     quick.className = "cx-quick";
@@ -348,9 +358,29 @@
     layoutAll();
   }
 
+  // 약 이름 → 사진 + MIX 조제법 (카드 안의 MIX 는 숨기고 여기서만 보여줌 · 지금 입력한 농도 기준)
+  function openInfo(card) {
+    const h3 = card.querySelector(".cx-card-head h3");
+    const mixes = [...card.querySelectorAll(".cx-mix")].map((d) => {
+      const body = d.querySelector(":scope > div");
+      if (!body || !body.innerHTML.trim()) return "";
+      const head = [...d.querySelector("summary").childNodes].map((n) => n.textContent).join(" ").replace(/\s+/g, " ").trim();
+      return `<section class="cx-mix cx-mix-open"><h3 class="cx-mix-title">${head}</h3>${body.innerHTML}</section>`;
+    }).join("");
+    const html = mixes ? `<div class="cx-modal-mix">${mixes}</div>`
+      : '<p class="cx-modal-nomix">이 약은 따로 희석하지 않아요 (조제법 없음)</p>';
+    window.AdultCalc.openDrugModal(h3.dataset.img || "", { title: h3.textContent.trim(), html });
+  }
+
   root.addEventListener("click", (e) => {
     const star = e.target.closest(".cx-star");
-    if (star) { e.preventDefault(); toggleFav(star.closest(".cx-card")); }
+    if (star) { e.preventDefault(); toggleFav(star.closest(".cx-card")); return; }
+    const name = e.target.closest(".cx-card-head h3");
+    if (name) openInfo(name.closest(".cx-card"));
+  });
+  root.addEventListener("keydown", (e) => {
+    const name = e.target.closest && e.target.closest(".cx-card-head h3");
+    if (name && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openInfo(name.closest(".cx-card")); }
   });
 
   // 검색: 약 이름 일부로 카드 거르기 (칩 줄 맨 앞)
@@ -389,7 +419,7 @@
     requestAnimationFrame(() => root.querySelectorAll(".cx-grid > .cx-card").forEach(layoutCard));
   }
 
-  // 보기 방식: 카드 / 표 (약 하나가 한 줄). 마지막에 쓴 방식을 이 브라우저에 기억 (성인·소아 공통)
+  // 보기 방식: 표(기본) / 카드. 마지막에 쓴 방식을 이 브라우저에 기억 (성인·소아 공통)
   const VIEW_KEY = "calc-view";
   const viewSwitch = document.createElement("div");
   viewSwitch.className = "cx-view";
@@ -415,7 +445,7 @@
 
   function setupCards() {
     chips.before(search);
-    setView(load(VIEW_KEY, "card"), false);
+    setView(load(VIEW_KEY, "table"), false);   // 처음은 표 보기, 이후엔 마지막에 쓴 방식
     Object.values(GRID).forEach((id) => {
       const groupsEl = document.getElementById(id);
       groupsEl.querySelectorAll(".cx-card").forEach((card) => {

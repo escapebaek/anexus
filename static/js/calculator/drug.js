@@ -391,33 +391,38 @@ const drugImages = {
   'remi': { name: 'Remimazolam (Byfavo)', image: 'images/remi.jpg' }
 };
 
-function openDrugModal(drugId) {
+// 약 이름을 누르면: 앰플 사진(있으면) + MIX 조제법 (opts.html, calculator.js 가 지금 농도 기준으로 채움)
+function openDrugModal(drugId, opts) {
+  opts = opts || {};
   const drug = drugImages[drugId];
-  if (!drug) return;
-  const src = IMG_BASE + drug.image.replace("images/", "");
+  if (!drug && !opts.html) return;
 
   const modal = document.getElementById('drugModal');
   const title = document.getElementById('drugModalTitle');
   const body = document.getElementById('drugModalBody');
 
-  title.textContent = drug.name;
+  title.textContent = opts.title || drug.name;
+  body.innerHTML = (drug ? '<div class="cx-modal-img"></div>' : '') + (opts.html || '');
 
-  // 이미지 로드 시도
-  const img = new Image();
-  img.onload = function() {
-    body.innerHTML = `<img src="${src}" alt="${drug.name}">`;
-  };
-  img.onerror = function() {
-    // 이미지가 없을 경우 플레이스홀더 표시
-    body.innerHTML = `
+  if (drug) {
+    const src = IMG_BASE + drug.image.replace("images/", "");
+    const box = body.querySelector('.cx-modal-img');
+    const img = new Image();
+    img.onload = function() {
+      box.innerHTML = `<img src="${src}" alt="${drug.name}">`;
+    };
+    img.onerror = function() {
+      // 이미지가 없을 경우 플레이스홀더 표시
+      box.innerHTML = `
       <div class="cx-placeholder">
         <i class="fas fa-image"></i>
         <p>이미지가 아직 등록되지 않았습니다</p>
         <small>${drugId}.jpg</small>
       </div>
     `;
-  };
-  img.src = src;
+    };
+    img.src = src;
+  }
 
   modal.classList.add('is-open');
   document.body.style.overflow = 'hidden';
