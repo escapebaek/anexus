@@ -134,8 +134,24 @@
     color: #495057;
     margin: 0;
     font-size: 1rem;
-    line-height: 1.75;
+    line-height: 1.6;
+    white-space: pre-line;   /* DB 내용의 줄바꿈(용량별 항목 ✅)을 그대로 보이게 */
   }
+
+  /* 근거 가이드라인 표시 */
+  .cg-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(43, 88, 118, 0.08);
+    color: #2b5876;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .cg-source a { color: inherit; text-decoration: underline; }
 
   /* Button Styles */
   .btn-gradient {

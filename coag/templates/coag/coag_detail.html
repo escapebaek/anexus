@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %} 
+{% block title %}{{ coag.drugName }} · Coagulation Guideline · ANExUS{% endblock %}
 {% block custom_css %}
   <link href="{% static 'css/pages/coag_detail.css' %}" rel="stylesheet" />
 {% endblock %}
@@ -9,6 +10,9 @@
   <div class="mb-4">
     <h1 class="page-title">{{ coag.drugName }}</h1>
     <div class="title-underline"></div>
+    <p class="cg-source"><i class="fas fa-book-medical"></i>
+      ASRA 5th edition (2025) ·
+      <a href="https://doi.org/10.1136/rapm-2024-105766" target="_blank" rel="noopener noreferrer">Reg Anesth Pain Med 2025</a></p>
   </div>
 
   <!-- Guidelines Grid -->
