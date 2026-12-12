@@ -16,7 +16,7 @@
 <div class="qz-page"
      data-quiz-key="{% if quiz_key %}{{ quiz_key }}{% elif retry_of %}retry_{{ retry_of.id }}{% elif exam %}exam_{{ exam.id }}{% elif category_name %}category_{{ category_name|slugify }}{% else %}bookmarked{% endif %}"
      data-default-mode="{% if exam %}exam{% else %}practice{% endif %}"
-     data-title="{% if exam %}{{ exam.title }}{% elif category_name %}{{ category_name }}{% else %}북마크된 문제{% endif %}"
+     data-title="{% if exam %}{{ exam.title }}{% elif category_name %}{{ category_name }}{% if selected_exam_ids %} · 회차 {{ selected_exam_ids|length }}개{% endif %}{% else %}북마크된 문제{% endif %}"
      data-progress-url="{% url 'quiz_progress' %}">
 
   <!-- 머리말 + 풀이 설정 -->
@@ -24,7 +24,7 @@
     <div class="qz-head-text">
       <p class="qz-kicker">{% if kicker %}{{ kicker }}{% elif retry_of %}다시 풀기{% elif exam %}시험 회차{% elif category_name %}카테고리{% else %}북마크{% endif %}</p>
       <h1 class="qz-title">{% if exam %}{{ exam.title }}{% elif category_name %}{{ category_name }}{% else %}북마크된 문제{% endif %}</h1>
-      <p class="qz-sub">{{ questions|length }}문제</p>
+      <p class="qz-sub">{% if selected_exam_ids %}{{ questions|length }} / {{ category_total }}문제 · 회차 {{ selected_exam_ids|length }}개 선택{% else %}{{ questions|length }}문제{% endif %}</p>
     </div>
     {% if questions %}
     <div class="qz-settings">
@@ -45,6 +45,22 @@
     </div>
     {% endif %}
   </header>
+
+  {% if category_name and exam_options|length > 1 %}
+  <!-- 카테고리 풀기: 시험 회차로 거르기 (여러 개 고를 수 있음, 고르면 바로 적용) -->
+  <form class="qz-exf" method="get" aria-label="시험 회차로 거르기">
+    <span class="qz-exf-label"><i class="fas fa-filter"></i> 회차</span>
+    <div class="qz-exf-chips">
+      <a class="qz-exf-chip{% if not selected_exam_ids %} is-on{% endif %}" href="{{ request.path }}">전체 <small>{{ category_total }}</small></a>
+      {% for o in exam_options %}
+      <label class="qz-exf-chip{% if o.selected %} is-on{% endif %}">
+        <input type="checkbox" name="exam" value="{{ o.id }}"{% if o.selected %} checked{% endif %} onchange="this.form.submit()" />{{ o.title }} <small>{{ o.n }}</small>
+      </label>
+      {% endfor %}
+    </div>
+    <noscript><button type="submit" class="qz-btn qz-btn-ghost">적용</button></noscript>
+  </form>
+  {% endif %}
 
   {% if not exam and not category_name %}
   <!-- 북마크 필터: 평소엔 접어 두고, 필터를 적용했거나 누르면 펼친다 -->

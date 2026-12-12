@@ -474,3 +474,49 @@
   cursor: pointer;
 }
 .qz-resume-restart:hover { border-color: var(--qz-wrong); color: var(--qz-wrong); }
+
+/* ===== 카테고리 풀기: 시험 회차 거르기 (머리말 아래 한 줄 칩) ===== */
+.qz-exf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -4px 0 14px;
+  padding: 8px 12px;
+  background: var(--qz-card);
+  border: 1px solid var(--qz-line);
+  border-radius: 12px;
+}
+.qz-exf-label { flex-shrink: 0; font-size: 0.8rem; font-weight: 700; color: var(--qz-navy); white-space: nowrap; }
+.qz-exf-label i { font-size: 0.72rem; margin-right: 2px; opacity: 0.8; }
+.qz-exf-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.qz-exf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--qz-line);
+  border-radius: 999px;
+  background: var(--qz-soft);
+  color: var(--qz-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.qz-exf-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.qz-exf-chip small { font-size: 0.7rem; font-weight: 600; color: var(--qz-muted); }
+.qz-exf-chip:hover { border-color: var(--qz-navy); color: var(--qz-navy); text-decoration: none; }
+.qz-exf-chip.is-on { background: var(--qz-navy); border-color: var(--qz-navy); color: #fff; }
+.qz-exf-chip.is-on small { color: rgba(255, 255, 255, 0.75); }
+.qz-exf-chip:focus-within { outline: 2px solid var(--qz-navy); outline-offset: 2px; }
+/* 휴대폰: 칩을 가로로 밀어서 보기 (줄이 여러 개로 늘어나지 않게) */
+@media (max-width: 576px) {
+  .qz-exf { padding: 7px 10px; gap: 8px; }
+  .qz-exf-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -10px; padding-right: 10px; }
+  .qz-exf-chips::-webkit-scrollbar { display: none; }
+}

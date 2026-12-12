@@ -234,6 +234,49 @@ class ExamViewTests(TestCase):
 
 
 
+class CategoryExamFilterTests(TestCase):
+    """카테고리 풀기에서 시험 회차로 거르기 (?exam=)."""
+
+    def setUp(self):
+        User = get_user_model()
+        self.member = User.objects.create_user('cf', 'cf@x.com', 'pw', is_approved=True)
+        self.cat = Category.objects.create(name='기도 관리')
+        self.e21 = Exam.objects.create(title='2021 ITE', display_order=3)
+        self.e22 = Exam.objects.create(title='2022 ITE', display_order=2)
+        self.e26 = Exam.objects.create(title='2026 ITE', display_order=1)
+        self.special = Exam.objects.create(title='전문의 시험', is_special=True)
+        make_question(self.e21, 1, '가', self.cat, text='q21')
+        make_question(self.e22, 1, '가', self.cat, text='q22a')
+        make_question(self.e22, 2, '가', self.cat, text='q22b')
+        make_question(self.e26, 1, '가', self.cat, text='q26')
+        make_question(self.special, 1, '가', self.cat, text='qsp')
+        self.url = reverse('category_questions', args=[self.cat.name])
+        self.client.force_login(self.member)
+
+    def test_options_list_exams_in_category_with_counts(self):
+        res = self.client.get(self.url)
+        opts = [(o['title'], o['n'], o['selected']) for o in res.context['exam_options']]
+        # 회차 목록과 같은 순서(display_order), 특별 시험은 빠짐
+        self.assertEqual(opts, [('2026 ITE', 1, False), ('2022 ITE', 2, False), ('2021 ITE', 1, False)])
+        self.assertEqual(res.context['category_total'], 4)
+        self.assertEqual(len(res.context['questions']), 4)
+        self.assertEqual(res.context['quiz_key'], f'category_{self.cat.id}')
+        self.assertContains(res, 'qz-exf')
+
+    def test_selecting_exams_filters_questions_and_separates_progress_key(self):
+        res = self.client.get(f'{self.url}?exam={self.e22.id}&exam={self.e26.id}')
+        texts = sorted(q.question_text for q in res.context['questions'])
+        self.assertEqual(texts, ['q22a', 'q22b', 'q26'])
+        self.assertEqual(res.context['quiz_key'], f'category_{self.cat.id}_e{min(self.e22.id, self.e26.id)}-{max(self.e22.id, self.e26.id)}')
+        self.assertContains(res, '3 / 4문제')
+
+    def test_unknown_or_hidden_exam_ids_are_ignored(self):
+        res = self.client.get(f'{self.url}?exam={self.special.id}&exam=999&exam=abc')
+        self.assertEqual(res.context['selected_exam_ids'], [])
+        self.assertEqual(len(res.context['questions']), 4)
+        self.assertNotContains(res, 'qsp')
+
+
 class ExamVisibilityTests(TestCase):
     """승인 회원은 일반 시험만, 특별 승인 회원은 특별 시험까지 모두."""
 

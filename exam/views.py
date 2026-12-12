@@ -297,9 +297,19 @@ def category_list(request):
 @user_is_approved
 def category_questions(request, category_name):
     category = get_object_or_404(Category, name=unquote(category_name))
-    questions = visible_questions(request.user).filter(
-        category=category
-    ).select_related('category', 'exam').prefetch_related(
+    in_category = visible_questions(request.user).filter(category=category)
+    # 시험 회차로 거르기 (?exam=3&exam=5): 이 카테고리에 문제가 있는 회차만 보기로 보여줌 (회차 목록과 같은 순서)
+    exam_counts = {row['exam']: row['n'] for row in in_category.values('exam').annotate(n=Count('id'))}
+    exam_options = [
+        {'id': e.id, 'title': e.title, 'n': exam_counts[e.id]}
+        for e in visible_exams(request.user).filter(id__in=exam_counts)
+    ]
+    selected_exam_ids = sorted({int(x) for x in request.GET.getlist('exam') if x.isdigit()} & set(exam_counts))
+    for option in exam_options:
+        option['selected'] = option['id'] in selected_exam_ids
+    if selected_exam_ids:
+        in_category = in_category.filter(exam_id__in=selected_exam_ids)
+    questions = in_category.select_related('category', 'exam').prefetch_related(
         Prefetch(
             'bookmark_set',
             queryset=Bookmark.objects.filter(user=request.user),
@@ -311,8 +321,13 @@ def category_questions(request, category_name):
     return render(request, 'exam/quiz_unified.html', {
         'category_name': category.name,
         'questions': questions,
-        # 이름(한글)을 slugify 하면 비어 버려 모든 카테고리가 같은 키가 되므로 ID 로
-        'quiz_key': f'category_{category.id}',
+        # 이름(한글)을 slugify 하면 비어 버려 모든 카테고리가 같은 키가 되므로 ID 로.
+        # 회차를 거르면 다른 문제 묶음이므로 이어 풀기도 따로
+        'quiz_key': (f'category_{category.id}'
+                     + (('_e' + '-'.join(map(str, selected_exam_ids))) if selected_exam_ids else ''))[:120],
+        'exam_options': exam_options,
+        'selected_exam_ids': selected_exam_ids,
+        'category_total': sum(exam_counts.values()),
     })
 
 @login_required
