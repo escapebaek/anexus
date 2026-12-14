@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Exam, Question, Category, ExamResult, Bookmark
+from .models import Exam, Question, Category, ExamResult, Bookmark, QuizProgress
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -49,3 +49,16 @@ class BookmarkAdmin(admin.ModelAdmin):
     def question_preview(self, obj):
         return obj.question.question_text[:50] + "..." if len(obj.question.question_text) > 50 else obj.question.question_text
     question_preview.short_description = "문제 내용"
+
+
+@admin.register(QuizProgress)
+class QuizProgressAdmin(admin.ModelAdmin):
+    """이어 풀기 (풀다가 멈춘 풀이) — 제출하면 저절로 지워진다."""
+    list_display = ['user', 'title', 'key', 'answered_display', 'updated_at']
+    list_filter = ['updated_at']
+    search_fields = ['user__username', 'title', 'key']
+    readonly_fields = ['updated_at']
+
+    def answered_display(self, obj):
+        return f"{obj.answered}/{obj.total} ({obj.pct}%)"
+    answered_display.short_description = "푼 문제"
