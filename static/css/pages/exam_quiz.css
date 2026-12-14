@@ -490,6 +490,7 @@
 .qz-exf-label i { font-size: 0.72rem; margin-right: 2px; opacity: 0.8; }
 .qz-exf-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .qz-exf-chip {
+  position: relative;   /* 숨긴 체크박스를 칩 안에 묶어 둔다 — 없으면 가로 스크롤 칩 밖으로 빠져나가 휴대폰 화면 전체가 옆으로 넓어짐 */
   display: inline-flex;
   align-items: center;
   gap: 5px;
