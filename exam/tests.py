@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .grading import answer_disputed, answer_index, split_option_label
-from .models import Bookmark, Category, Exam, ExamResult, Question, QuizProgress
+from .models import Bookmark, Category, Exam, ExamResult, Question, QuizProgress, youtube_video_id
 
 
 def make_question(exam, order, answer, category=None, text=None, **options):
@@ -15,6 +15,21 @@ def make_question(exam, order, answer, category=None, text=None, **options):
     fields.update(options)
     return Question.objects.create(exam=exam, order=order, correct_option=answer, category=category,
                                    question_text=text or f'{exam.title} 문제 {order}', comment='해설', **fields)
+
+
+class YoutubeIdTests(TestCase):
+    def test_url_formats(self):
+        vid = 'dQw4w9WgXcQ'
+        for url in [f'https://www.youtube.com/watch?v={vid}', f'youtube.com/watch?t=10&v={vid}',
+                    f'https://youtu.be/{vid}?si=x', f'https://www.youtube.com/embed/{vid}',
+                    f'https://youtube.com/shorts/{vid}', f'https://www.youtube-nocookie.com/embed/{vid}',
+                    f'https://www.youtube.com/v/{vid}', f'  https://youtu.be/{vid}  ']:
+            self.assertEqual(youtube_video_id(url), vid, url)
+        for url in [None, '', 'https://vimeo.com/123', 'https://youtu.be/short']:
+            self.assertIsNone(youtube_video_id(url))
+        q = Question(youtube_url=f'https://youtu.be/{vid}', comment_youtube_url=None)
+        self.assertEqual(q.get_youtube_embed_id(), vid)
+        self.assertIsNone(q.get_comment_youtube_embed_id())
 
 
 class AnswerIndexTests(TestCase):

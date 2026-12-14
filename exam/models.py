@@ -3,6 +3,26 @@ from django.conf import settings  # settings.AUTH_USER_MODEL을 사용하기 위
 from django.contrib.auth import get_user_model  # User 모델을 가져오기 위해 추가
 import re
 
+# 유튜브 주소 → 동영상 ID(11자). watch?v= (v 가 중간에 와도) · youtu.be · embed · shorts · nocookie · /v/
+YOUTUBE_ID_PATTERNS = [
+    r'(?:https?://)?(?:www\.)?youtube\.com/watch\?(?:.*&)?v=([a-zA-Z0-9_-]{11})',
+    r'(?:https?://)?(?:www\.)?youtu\.be/([a-zA-Z0-9_-]{11})',
+    r'(?:https?://)?(?:www\.)?youtube\.com/embed/([a-zA-Z0-9_-]{11})',
+    r'(?:https?://)?(?:www\.)?youtube\.com/shorts/([a-zA-Z0-9_-]{11})',
+    r'(?:https?://)?(?:www\.)?youtube-nocookie\.com/embed/([a-zA-Z0-9_-]{11})',
+    r'(?:https?://)?(?:www\.)?youtube\.com/v/([a-zA-Z0-9_-]{11})',
+]
+
+
+def youtube_video_id(url):
+    url = (url or '').strip()
+    for pattern in YOUTUBE_ID_PATTERNS:
+        match = re.search(pattern, url)
+        if match:
+            return match.group(1)
+    return None
+
+
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
 
@@ -74,62 +94,12 @@ class Question(models.Model):
         return answer_index(self.correct_option)
     
     def get_youtube_embed_id(self):
-        """유튜브 URL에서 동영상 ID를 추출하는 메서드"""
-        if not self.youtube_url:
-            return None
-        
-        url = self.youtube_url.strip()
-        
-        patterns = [
-            # 표준 watch URL: youtube.com/watch?v=VIDEO_ID (v가 처음에 오거나 중간에 오는 경우 모두 처리)
-            r'(?:https?://)?(?:www\.)?youtube\.com/watch\?(?:.*&)?v=([a-zA-Z0-9_-]{11})',
-            r'(?:https?://)?(?:www\.)?youtube\.com/watch\?v=([a-zA-Z0-9_-]{11})',
-            # 짧은 URL: youtu.be/VIDEO_ID
-            r'(?:https?://)?(?:www\.)?youtu\.be/([a-zA-Z0-9_-]{11})',
-            # 임베드 URL: youtube.com/embed/VIDEO_ID
-            r'(?:https?://)?(?:www\.)?youtube\.com/embed/([a-zA-Z0-9_-]{11})',
-            # Shorts URL: youtube.com/shorts/VIDEO_ID
-            r'(?:https?://)?(?:www\.)?youtube\.com/shorts/([a-zA-Z0-9_-]{11})',
-            # youtube-nocookie.com 임베드
-            r'(?:https?://)?(?:www\.)?youtube-nocookie\.com/embed/([a-zA-Z0-9_-]{11})',
-            # v/ 형식: youtube.com/v/VIDEO_ID
-            r'(?:https?://)?(?:www\.)?youtube\.com/v/([a-zA-Z0-9_-]{11})',
-        ]
-        
-        for pattern in patterns:
-            match = re.search(pattern, url)
-            if match:
-                return match.group(1)
-        return None
-    
+        """문제 유튜브 URL → 동영상 ID (없거나 못 알아보면 None)"""
+        return youtube_video_id(self.youtube_url)
+
     def get_comment_youtube_embed_id(self):
-        """해설용 유튜브 URL에서 동영상 ID를 추출하는 메서드"""
-        if not self.comment_youtube_url:
-            return None
-        
-        url = self.comment_youtube_url.strip()
-        
-        patterns = [
-            # 표준 watch URL: youtube.com/watch?v=VIDEO_ID (v가 처음에 오거나 중간에 오는 경우 모두 처리)
-            r'(?:https?://)?(?:www\.)?youtube\.com/watch\?(?:.*&)?v=([a-zA-Z0-9_-]{11})',
-            r'(?:https?://)?(?:www\.)?youtube\.com/watch\?v=([a-zA-Z0-9_-]{11})',
-            # 짧은 URL: youtu.be/VIDEO_ID
-            r'(?:https?://)?(?:www\.)?youtu\.be/([a-zA-Z0-9_-]{11})',
-            # 임베드 URL: youtube.com/embed/VIDEO_ID
-            r'(?:https?://)?(?:www\.)?youtube\.com/embed/([a-zA-Z0-9_-]{11})',
-            # Shorts URL: youtube.com/shorts/VIDEO_ID
-            r'(?:https?://)?(?:www\.)?youtube\.com/shorts/([a-zA-Z0-9_-]{11})',
-            # youtube-nocookie.com 임베드
-            r'(?:https?://)?(?:www\.)?youtube-nocookie\.com/embed/([a-zA-Z0-9_-]{11})',
-            # v/ 형식: youtube.com/v/VIDEO_ID
-            r'(?:https?://)?(?:www\.)?youtube\.com/v/([a-zA-Z0-9_-]{11})',
-        ]
-        
-        for pattern in patterns:
-            match = re.search(pattern, url)
-            if match:
-                return match.group(1)
-        return None
+        """해설 유튜브 URL → 동영상 ID (없거나 못 알아보면 None)"""
+        return youtube_video_id(self.comment_youtube_url)
 
 
 User = get_user_model()  # 현재 프로젝트에서 사용 중인 사용자 모델을 가져옴
