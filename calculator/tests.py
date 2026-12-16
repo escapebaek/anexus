@@ -39,7 +39,7 @@ class CalculatorPageTests(TestCase):
         # 종류별 묶음 + 칩 자리, 권장 범위(벗어나면 경고), 내 농도 안내
         for cat in [c for c in CATEGORY_ORDER if c != 'sedation']:   # 성인에는 진정제 묶음이 없음
             self.assertContains(res, f'id="adult-{cat}" data-cat="{cat}"')
-        self.assertContains(res, 'class="cx-card"', count=29)
+        self.assertContains(res, 'class="cx-card"', count=30)
         # 국소마취제 최대 용량 (block): 4가지 + 합계·LAST 카드
         for key in ('lalido', 'lamepi', 'labupi', 'laropi'):
             self.assertContains(res, f'data-la="{key}"')

@@ -326,6 +326,39 @@
             </div>
           </div>
         </div>
+        <!-- Diltiazem Card: rate control (AF/AFL) · bolus + 지속주입 (mg/hr, 체중 무관) -->
+        <div class="cx-card">
+          <div class="cx-card-head">
+            <div class="cx-icon"><i class="fas fa-heartbeat"></i></div>
+            <h3>Diltiazem</h3>
+          </div>
+          <div class="cx-card-body">
+            <div class="cx-input">
+              <label>Conc (mg/ml)</label>
+              <input type="number" id="dilt_conc" value="1" step="0.1" />
+            </div>
+            <div class="cx-input">
+              <label>Bolus (mg/kg)</label>
+              <input type="number" id="dilt_bolus" data-range="0.25,0.35" value="0.25" step="0.05" />
+            </div>
+            <div class="cx-input">
+              <label>Rate (mg/hr)</label>
+              <input type="number" id="dilt_rate" data-range="5,15" value="10" step="1" />
+            </div>
+          </div>
+          <details class="cx-mix"><summary>MIX 조제법</summary><div class="cx-mix-body" id="dilt_conc_mix"></div></details>
+          <p class="cx-info">Bolus: 0.25 mg/kg (2분, 보통 20mg) · 15분 뒤 반응 없으면 0.35 mg/kg | C.I.: 5–15 mg/hr (보통 10 mg/hr 시작) · 15 mg/hr·24시간 초과는 권장 안 함 · 저혈압·서맥·심부전·WPW 주의</p>
+          <div class="cx-results">
+            <div class="cx-res" id="dilt_bolus_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> Bolus (ml)</div>
+              <div class="cx-res-value" id="dilt_bolus_result">-</div>
+            </div>
+            <div class="cx-res" id="dilt_cont_result_item">
+              <div class="cx-res-label"><i class="fas fa-tint"></i> C.I. (ml/hr)</div>
+              <div class="cx-res-value" id="dilt_cont_result">-</div>
+            </div>
+          </div>
+        </div>
         <div class="cx-card">
           <div class="cx-card-head">
             <div class="cx-icon"><i class="fas fa-heart"></i></div>
