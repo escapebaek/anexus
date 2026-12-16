@@ -125,6 +125,8 @@ function calculateAll() {
   updateResult("nicar_infusion", getValue("nicar_infusion") / getValue("nicar_inf_conc"));
   updateResult("esmo_bolus", (weight * getValue("esmo_bolus")) / getValue("esmo_conc"));
   updateResult("esmo_cont", (60 * weight * getValue("esmo_dr")) / (getValue("esmo_conc") * 1000));
+  updateResult("dilt_bolus", (weight * getValue("dilt_bolus")) / getValue("dilt_conc"));
+  updateResult("dilt_cont", getValue("dilt_rate") / getValue("dilt_conc"));   // mg/hr ÷ mg/ml (체중 무관)
   updateResult("labe_bolus", getValue("labe_bolus") / getValue("labe_conc"));
   // Remimazolam (대한마취통증의학회 Newsletter 기준)
   const remiConc = getValue("remi_conc");
@@ -288,6 +290,9 @@ const MIX = {
     std: "1@ + NS 40ml = 50ml (0.2mg/ml)", note: "말초 정맥은 12시간마다 부위 교체" },
   esmo_conc: { amt: 100, unit: "mg", vol: 10, n: 1, cu: "mg", label: "100mg/10ml vial", dil: "NS",
     std: "원액 10mg/ml 그대로 (premix 2500mg/250ml 도 10mg/ml)" },
+  dilt_conc: { amt: 50, unit: "mg", vol: 0, n: 1, cu: "mg", label: "50mg 분말", dil: "NS",
+    alt: [{ amt: 10, label: "10mg 분말" }],
+    std: "50mg + NS 50ml = 50ml (1mg/ml) · 100mg + NS 100ml (1mg/ml)" },
   labe_conc: { amt: 100, unit: "mg", vol: 20, n: 1, cu: "mg", label: "100mg/20ml vial", dil: "NS",
     std: "원액 5mg/ml 그대로" },
   remi_conc: { amt: 50, unit: "mg", vol: 0, n: 1, cu: "mg", label: "50mg 분말", dil: "NS",
